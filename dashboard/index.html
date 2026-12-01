@@ -1,0 +1,1068 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>디벗 정서지원 대시보드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FAF0E4; --paper:#FFFFFF; --orange:#E5A54B; --orange-d:#C9862C;
+  --olive:#A8AE45; --olive-d:#848A2C; --yellow:#F4DC72; --yellow-l:#FBEFB8;
+  --teal:#A3CBCD; --teal-d:#6FA4A8; --ink:#2A2E2A; --ink-2:#5B5F57; --line:#EADFCB;
+  --red:#D9714E; --gray:#C9C3B6;
+  --hand:'Gaegu','Nanum Pen Script',cursive; --body:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --radius:14px; --shadow:0 6px 18px rgba(120,90,40,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{overflow-x:hidden}
+body{background:var(--cream);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+.hand{font-family:var(--hand);font-weight:700}
+h1,h2,h3{font-family:var(--hand);font-weight:700;margin:0;line-height:1.15;letter-spacing:-.5px}
+.hidden{display:none !important}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+
+/* ---------- decorations ---------- */
+.deco{position:fixed;pointer-events:none;z-index:0}
+.deco svg{display:block}
+.app,.login{position:relative;z-index:1}
+
+/* ---------- paper / tape ---------- */
+.paper{background:var(--paper);border-radius:6px;box-shadow:var(--shadow);position:relative}
+.tape{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);width:120px;height:28px;
+  background:repeating-linear-gradient(90deg,var(--teal) 0 14px,#8DBBBE 14px 18px);opacity:.92;border-radius:2px}
+.striped-frame{background:repeating-linear-gradient(0deg,var(--yellow) 0 34px,var(--olive) 34px 44px);padding:14px;border-radius:4px}
+
+/* ---------- login ---------- */
+.login{min-height:100vh;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:40px 16px}
+.login-wrap{position:relative;width:100%;max-width:460px}
+.login-back{position:absolute;inset:18px -6px -14px 14px;background:var(--olive);border-radius:4px;transform:rotate(3deg)}
+.login-card{padding:44px 34px 30px;transform:rotate(-1.2deg)}
+.login-card > *{transform:rotate(1.2deg)}
+.login h1{font-size:46px;color:var(--orange);letter-spacing:.5px}
+.login .sub{margin:6px 0 22px;color:var(--ink-2)}
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.role-btn{border:2px dashed var(--line);background:#FFFCF6;border-radius:12px;padding:12px 10px;text-align:center;transition:.15s}
+.role-btn .ico{font-size:28px;display:block}
+.role-btn b{font-family:var(--hand);font-size:22px;display:block;line-height:1.1}
+.role-btn span.s{font-size:12px;color:var(--ink-2)}
+.role-btn[aria-pressed="true"]{border:2px solid var(--orange);background:var(--yellow-l)}
+.field{display:block;margin-bottom:12px}
+.field span{display:block;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+.field input,.field select{width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:10px;background:#FFFCF6;outline:none}
+.field input:focus,.field select:focus{border-color:var(--orange)}
+.checks{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 18px;font-size:14px}
+.checks label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.checks input{accent-color:var(--olive);width:16px;height:16px}
+.btn{border:none;border-radius:999px;padding:11px 20px;font-weight:700;background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--orange-d);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--orange-d)}
+.btn.olive{background:var(--olive);box-shadow:0 3px 0 var(--olive-d)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn.teal{background:var(--teal-d);box-shadow:0 3px 0 #4E8488}
+.btn.block{width:100%;font-size:17px;padding:13px}
+.btn.sm{padding:7px 14px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.login-foot{margin-top:14px;font-size:12.5px;color:var(--ink-2);text-align:center}
+.recent{display:flex;align-items:center;gap:10px;background:#F6F8E6;border:1.5px solid #DDE1A8;border-radius:12px;padding:10px 12px;margin-bottom:16px;font-size:14px}
+.recent .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--olive);color:#fff;font-family:var(--hand);font-size:20px;flex:none}
+.recent button{margin-left:auto}
+
+/* ---------- app shell ---------- */
+.app{max-width:1240px;margin:0 auto;padding:18px 24px 60px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:36px;color:var(--orange)}
+.brand .cls{font-size:13px;background:#fff;border-radius:999px;padding:3px 10px;color:var(--ink-2);border:1.5px solid var(--line)}
+.user{margin-left:auto;display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:5px 6px 5px 6px;box-shadow:var(--shadow)}
+.user .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--hand);font-size:20px}
+.user .meta{line-height:1.2}
+.user .meta b{display:block;font-size:14px}
+.user .meta span{font-size:11.5px;color:var(--ink-2)}
+.user .btn{padding:7px 14px;font-size:13px}
+
+.tabs{display:flex;gap:6px;margin:6px 0 22px;border-bottom:3px solid var(--line);flex-wrap:wrap}
+.tab{border:none;background:transparent;font-family:var(--hand);font-weight:700;font-size:25px;padding:6px 18px 4px;border-radius:12px 12px 0 0;color:var(--ink-2);position:relative;top:3px;border-bottom:3px solid transparent}
+.tab[aria-selected="true"]{color:var(--ink);background:#fff;border-bottom-color:var(--orange)}
+.tab .lock{font-size:15px;margin-left:4px;opacity:.7}
+
+.grid{display:grid;gap:18px}
+.g-2{grid-template-columns:1.35fr 1fr}
+.g-3{grid-template-columns:repeat(3,1fr)}
+.g-4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;position:relative}
+.card h2{font-size:28px;color:var(--orange);margin-bottom:6px}
+.card h3{font-size:22px;color:var(--ink)}
+.sec-title{font-family:var(--hand);font-weight:700;font-size:40px;color:var(--orange);margin:30px 0 14px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12.5px;background:var(--cream);border:1.5px solid var(--line);white-space:nowrap}
+.pill.o{background:#FDEBD0;border-color:#F1C98C}
+.pill.g{background:#EEF0CF;border-color:#D3D88E}
+.pill.t{background:#E2F0F0;border-color:#B9D8DA}
+.pill.y{background:var(--yellow-l);border-color:#EDD36A}
+.pill.r{background:#F9DED3;border-color:#EBAE98}
+
+/* lesson hero */
+.hero{display:flex;gap:22px;align-items:stretch;flex-wrap:wrap}
+.hero .note{flex:1 1 420px}
+.lesson-meta{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.lesson-topic{font-family:var(--hand);font-weight:700;font-size:30px;line-height:1.2;margin:4px 0;letter-spacing:-.5px}
+.timebar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-top:12px;font-size:11.5px}
+.timebar div{display:flex;align-items:center;justify-content:center;color:var(--ink);white-space:nowrap;overflow:hidden;border-right:2px solid #fff}
+.timebar .es{background:var(--orange);color:#fff;font-weight:700}
+
+/* journey steps */
+.journey{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;text-align:center;margin:8px 0 4px}
+.jstep{padding:6px 4px;border-radius:12px;transition:.2s;opacity:.55}
+.jstep svg{width:54px;height:54px}
+.jstep b{display:block;font-family:var(--hand);font-size:18px;letter-spacing:-.5px;line-height:1.1;margin-top:4px}
+.jstep span{font-size:12px;color:var(--ink-2)}
+.jstep.on{opacity:1;background:var(--yellow-l)}
+.jstep.done{opacity:1}
+.jstep.done b::after{content:" ✓";color:var(--olive-d)}
+
+/* wizard */
+.wiz{min-height:320px}
+.wiz-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.wiz-head h3{font-size:28px;color:var(--orange)}
+.wiz-head .pill{margin-left:auto}
+.emo-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 14px}
+.emo{border:2px solid var(--line);background:#FFFCF6;border-radius:12px;padding:8px 4px;text-align:center;transition:.12s}
+.emo i{font-style:normal;font-size:26px;display:block;line-height:1.2}
+.emo span{font-size:13.5px}
+.emo[aria-pressed="true"]{border-color:var(--orange);background:var(--yellow-l);transform:translateY(-2px)}
+.scale{display:flex;gap:8px;margin:8px 0}
+.scale button{flex:1;border:2px solid var(--line);background:#FFFCF6;border-radius:12px;padding:8px 0;font-family:var(--hand);font-size:24px;font-weight:700;line-height:1}
+.scale button small{display:block;font-family:var(--body);font-size:11px;font-weight:400;color:var(--ink-2);margin-top:2px}
+.scale button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.scale button[aria-pressed="true"] small{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:2px solid var(--line);background:#FFFCF6;border-radius:999px;padding:7px 14px;font-size:14px;text-align:left}
+.chip[aria-pressed="true"]{border-color:var(--olive);background:#EEF0CF}
+.chip.skill[aria-pressed="true"]{border-color:var(--orange);background:#FDEBD0}
+.lbl{font-weight:700;font-size:14px;margin-top:6px}
+.wiz-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap}
+.privacy{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
+.bubble{background:#F1F7F7;border:2px solid #C8E0E1;border-radius:18px 18px 18px 4px;padding:14px 16px;margin:10px 0;position:relative}
+.bubble .who{font-size:12px;color:var(--teal-d);font-weight:700;margin-bottom:2px}
+.bubble.me{background:#FFF7E4;border-color:#F1D79A;border-radius:18px 18px 4px 18px;margin-left:40px}
+.bubble.me .who{color:var(--orange-d)}
+.bubble q{quotes:"“" "”"}
+.help-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.help{border:2px solid var(--line);background:#FFFCF6;border-radius:12px;padding:10px 6px;text-align:center}
+.help i{font-style:normal;font-size:24px;display:block}
+.help b{font-size:14px;display:block}
+.help span{font-size:11.5px;color:var(--ink-2)}
+.help[aria-pressed="true"]{border-color:var(--teal-d);background:#E2F0F0}
+.alert{border-radius:12px;padding:12px 14px;margin:10px 0;display:flex;gap:10px;align-items:flex-start}
+.alert.warm{background:#FDEBD0;border:1.5px solid #F1C98C}
+.alert.calm{background:#EEF0CF;border:1.5px solid #D3D88E}
+.alert i{font-style:normal;font-size:22px}
+textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px;background:#FFFCF6;resize:vertical;min-height:60px}
+.done-box{text-align:center;padding:16px 0}
+.done-box .big{font-family:var(--hand);font-size:38px;color:var(--olive-d);font-weight:700}
+.delta{font-family:var(--hand);font-size:30px;font-weight:700}
+
+/* strategy cards */
+.strat{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.scard{background:#fff;border-radius:10px;padding:14px 12px 12px;box-shadow:var(--shadow);position:relative;transform:rotate(var(--r,0deg));border-top:8px solid var(--c,var(--yellow))}
+.scard .n{font-family:var(--hand);font-size:30px;font-weight:700;color:var(--c2,var(--orange));line-height:1}
+.scard b{display:block;font-family:var(--hand);font-size:20px;line-height:1.15;margin:4px 0}
+.scard p{margin:0;font-size:13px;color:var(--ink-2)}
+.scard .when{margin-top:8px}
+
+/* history */
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1.5px dashed var(--line)}
+.hist li:last-child{border-bottom:none}
+.hist .emo-i{font-size:24px}
+.hist .t{flex:1;min-width:0}
+.hist .t b{display:block;font-size:14px}
+.hist .t span{font-size:12.5px;color:var(--ink-2)}
+.arrow{font-family:var(--hand);font-size:22px;font-weight:700;white-space:nowrap}
+
+/* teacher */
+.toolbar{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.toolbar .field{margin:0;min-width:150px}
+.kpi{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;border-left:8px solid var(--c,var(--orange))}
+.kpi .v{font-family:var(--hand);font-size:46px;font-weight:700;line-height:1}
+.kpi .k{font-size:13.5px;color:var(--ink-2)}
+.kpi .sub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.filters .chip{padding:5px 12px;font-size:13px}
+.groups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.group{background:rgba(255,255,255,.55);border:2px dashed #E3D6BD;border-radius:14px;padding:10px}
+.group h4{margin:0 0 8px;font-family:var(--hand);font-size:21px;color:var(--olive-d)}
+.stu{display:block;width:100%;text-align:left;border:none;background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(120,90,40,.08);border-left:6px solid var(--gray);transition:.12s}
+.stu:hover{transform:translateY(-1px)}
+.stu:last-child{margin-bottom:0}
+.stu .row1{display:flex;align-items:center;gap:6px}
+.stu .nm{font-weight:700;font-size:14px}
+.stu .live{font-size:10.5px;background:var(--orange);color:#fff;border-radius:999px;padding:0 6px}
+.stu .em{margin-left:auto;font-size:18px}
+.stu .row2{font-size:12px;color:var(--ink-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.stu.s-need{border-left-color:var(--red);background:#FFF6F1}
+.stu.s-ai{border-left-color:var(--yellow)}
+.stu.s-back{border-left-color:var(--olive)}
+.stu.s-ok{border-left-color:var(--teal-d)}
+.stu.s-none{opacity:.7}
+.stu.sel{outline:3px solid var(--orange)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+.bar{display:grid;grid-template-columns:44px 1fr 28px;gap:8px;align-items:center;font-size:13px}
+.bar .track{height:18px;background:var(--cream);border-radius:6px;overflow:hidden}
+.bar .fill{height:100%;background:var(--orange);border-radius:6px 0 0 6px}
+.bar .fill.alt{background:var(--olive)}
+.bar b{font-family:var(--hand);font-size:20px}
+
+.scrim{position:fixed;inset:0;background:rgba(60,45,20,.25);opacity:0;pointer-events:none;transition:.2s;z-index:39}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:#fff;box-shadow:-8px 0 24px rgba(120,90,40,.18);transform:translateX(105%);transition:transform .25s;z-index:40;overflow-y:auto;padding:22px 22px 30px;border-left:10px solid var(--yellow)}
+.drawer.open{transform:none}
+.drawer .close{float:right}
+.tl{list-style:none;padding:0;margin:10px 0 0;position:relative}
+.tl::before{content:"";position:absolute;left:15px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:2px}
+.tl li{position:relative;padding:0 0 12px 42px}
+.tl li .dot{position:absolute;left:3px;top:0;width:27px;height:27px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-family:var(--hand);font-weight:700;font-size:16px}
+.tl li.off .dot{background:#EEE8DC;color:#B4AC9C}
+.tl li b{font-size:14px;display:block}
+.tl li span{font-size:13px;color:var(--ink-2)}
+.action-box{background:var(--cream);border-radius:12px;padding:12px 14px;margin-top:6px}
+.action-box h5{margin:0 0 4px;font-size:13px;color:var(--orange-d)}
+.action-box p{margin:0 0 8px;font-size:13.5px}
+.empty{color:var(--ink-2);text-align:center;padding:30px 10px}
+.empty .ico{font-size:40px}
+.criteria{font-size:13.5px;margin:6px 0 0;padding-left:18px}
+.criteria li{margin-bottom:4px}
+.locked{text-align:center;padding:50px 20px}
+.locked .big{font-size:52px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.skill-list{list-style:none;padding:0;margin:8px 0 0}
+.skill-list li{display:flex;gap:8px;padding:6px 0;border-bottom:1.5px dashed var(--line);font-size:13.5px}
+.skill-list li:last-child{border-bottom:none}
+.skill-list .id{font-family:var(--hand);font-weight:700;font-size:19px;color:var(--orange);min-width:34px}
+
+@media (max-width:1000px){
+  .g-2{grid-template-columns:1fr}
+  .groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g-3{grid-template-columns:1fr 1fr}
+  .strat{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:760px){
+  .app{padding:12px 16px 50px}
+  .g-3,.g-4{grid-template-columns:1fr 1fr}
+  .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .strat{grid-template-columns:1fr 1fr}
+  .emo-grid{grid-template-columns:repeat(4,1fr)}
+  .help-grid{grid-template-columns:1fr 1fr}
+  .journey{grid-template-columns:repeat(5,1fr);gap:2px}
+  .jstep svg{width:38px;height:38px}
+  .jstep b{font-size:15px}
+  .jstep span{display:none}
+  .brand h1{font-size:28px}
+  .user{margin-left:0;width:100%;border-radius:14px}
+  .user .btn{margin-left:auto}
+  .tab{font-size:21px;padding:6px 12px 4px}
+  .sec-title{font-size:32px}
+  .login h1{font-size:38px}
+  .login-card{padding:40px 22px 24px}
+  .deco{opacity:.55}
+}
+@media (max-width:420px){
+  .groups,.g-3,.g-4{grid-template-columns:1fr}
+  .emo-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- decorations (from the design: olive flower, sun, striped arches, yellow blob) -->
+<div class="deco" style="top:-40px;right:-30px" aria-hidden="true">
+  <svg width="230" height="230" viewBox="0 0 200 200"><g transform="translate(100 100) rotate(18)" fill="#A8AE45">
+    <ellipse rx="32" ry="78" /><ellipse rx="32" ry="78" transform="rotate(72)"/><ellipse rx="32" ry="78" transform="rotate(144)"/><ellipse rx="32" ry="78" transform="rotate(216)"/><ellipse rx="32" ry="78" transform="rotate(288)"/></g></svg>
+</div>
+<div class="deco" style="bottom:-70px;left:-60px" aria-hidden="true">
+  <svg width="240" height="240" viewBox="0 0 240 240"><defs><pattern id="stripeA" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="26" height="26" fill="#A8AE45"/><rect width="10" height="26" fill="#F4DC72"/></pattern></defs>
+  <path d="M0 240 A120 120 0 0 1 240 240 L170 240 A50 50 0 0 0 70 240 Z" fill="url(#stripeA)" transform="translate(0 -60)"/></svg>
+</div>
+<div class="deco" style="bottom:-90px;right:-50px" aria-hidden="true">
+  <svg width="300" height="220" viewBox="0 0 300 220"><path d="M40 200 C40 110 120 60 190 70 C260 80 300 120 300 220 Z" fill="#F4DC72"/></svg>
+</div>
+
+<!-- ================= LOGIN ================= -->
+<section class="login hidden" id="loginView" aria-label="로그인">
+  <div class="login-wrap">
+    <div class="login-back"></div>
+    <div class="paper login-card">
+      <div class="tape"></div>
+      <h1>디벗 정서지원<br>대시보드</h1>
+      <p class="sub">예상과 다른 결과도 괜찮아요. 오늘의 마음을 알려 주세요.</p>
+
+      <div class="recent hidden" id="recentBox">
+        <div class="av" id="recentAv">하</div>
+        <div><b id="recentName">김하린</b><br><span class="small muted" id="recentMeta">최근 로그인</span></div>
+        <button class="btn sm olive" id="recentGo" type="button">이 계정으로 계속</button>
+      </div>
+
+      <div class="role-pick" role="group" aria-label="역할 선택">
+        <button type="button" class="role-btn" data-role="student" aria-pressed="true"><span class="ico">🌱</span><b>학습자</b><span class="s">디벗으로 마음 입력</span></button>
+        <button type="button" class="role-btn" data-role="teacher" aria-pressed="false"><span class="ico">🌻</span><b>교수자</b><span class="s">학급 대시보드 확인</span></button>
+      </div>
+      <div id="loginForm">
+        <label class="field"><span id="idLabel">이름 (학생 아이디)</span><input id="loginId" name="username" required placeholder="예: 김하린" autocomplete="username"></label>
+        <label class="field"><span>비밀번호</span><input id="loginPw" name="password" type="password" placeholder="프로토타입: 아무 값이나 입력" autocomplete="current-password"></label>
+        <label class="field"><span>학급</span>
+          <select id="loginClass"><option>6학년 2반</option><option>6학년 1반</option><option>6학년 3반</option></select></label>
+        <div class="checks">
+          <label><input type="checkbox" id="saveId" checked> 아이디 저장</label>
+          <label><input type="checkbox" id="keepLogin" checked> 로그인 상태 유지</label>
+        </div>
+        <button class="btn block" type="button" id="loginBtn">디벗 시작하기</button>
+      </div>
+      <p class="login-foot">프로토타입 화면이에요. 비밀번호는 저장하지 않고, 로그인 정보는 이 브라우저에만 저장돼요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div class="app hidden" id="appView">
+  <header class="topbar">
+    <div class="brand"><h1>디벗 정서지원 대시보드</h1><span class="cls" id="clsLabel">6학년 2반</span></div>
+    <div class="user">
+      <div class="av" id="userAv">하</div>
+      <div class="meta"><b id="userName">김하린</b><span id="userMeta">학습자 · 로그인 유지 중</span></div>
+      <button class="btn ghost" id="logoutBtn" type="button">로그아웃</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabStudent" aria-selected="true" data-tab="student">🌱 학습자</button>
+    <button class="tab" role="tab" id="tabTeacher" aria-selected="false" data-tab="teacher">🌻 교수자</button>
+  </nav>
+
+  <!-- ---------- STUDENT ---------- -->
+  <main id="studentPane" role="tabpanel" aria-labelledby="tabStudent">
+    <div class="hero">
+      <div class="striped-frame note" style="flex:1 1 420px">
+        <div class="paper" style="padding:22px 24px;height:100%">
+          <div class="small muted" id="sLessonUnit">2단원 물체의 운동 · 6주 6차시</div>
+          <div class="lesson-topic" id="sLessonTopic">풍선 자동차 속력 측정과 예상 밖 결과</div>
+          <div class="lesson-meta" id="sLessonMeta"></div>
+          <p style="margin:10px 0 0" id="sGreeting">하린아, 결과가 예상과 달라도 실패가 아니에요. 다시 확인할 정보예요.</p>
+          <div class="action-box" style="margin-top:14px"><h5 id="sGoalLabel">단원 목표</h5><p style="margin:0" id="sGoal"></p></div>
+        </div>
+      </div>
+      <div class="card" style="flex:1 1 280px">
+        <h3>오늘 정서지원 시간</h3>
+        <p class="small muted" style="margin:2px 0 0">40분 수업 중 1차 탐구 뒤 8분 동안 디벗을 사용해요.</p>
+        <div class="timebar" id="sTimebar"></div>
+        <ul class="skill-list" id="sSkillList" style="margin-top:12px"></ul>
+      </div>
+    </div>
+
+    <h2 class="sec-title">나의 정서지원 사이클</h2>
+    <div class="grid g-2">
+      <div class="card wiz">
+        <div class="journey" id="journey"></div>
+        <hr style="border:none;border-top:2px dashed var(--line);margin:12px 0 14px">
+        <div id="wizBody"></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <h3>나의 기록</h3>
+          <p class="small muted" style="margin:2px 0 6px">내 기록은 친구에게 보이지 않아요. 선생님만 도움이 필요한지 확인할 때 봐요.</p>
+          <ul class="hist" id="histList"></ul>
+        </div>
+        <div class="card" style="background:#F6F8E6">
+          <h3>막혔을 때 이렇게 말해 봐요</h3>
+          <p style="margin:6px 0 0">“<b>어디까지 했고, 무엇이 막혔어요.</b>”</p>
+          <p class="small muted" style="margin:6px 0 0">기록은 지우지 말고 그대로 두세요. 첫 생각과 바뀐 생각이 모두 탐구 기록이에요.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sec-title">탐구 회복 전략 카드</h2>
+    <div class="strat" id="stratCards"></div>
+  </main>
+
+  <!-- ---------- TEACHER ---------- -->
+  <main id="teacherPane" role="tabpanel" aria-labelledby="tabTeacher" class="hidden">
+    <div id="teacherLocked" class="card locked hidden">
+      <div class="big">🔒</div>
+      <h2>교수자 계정으로 볼 수 있어요</h2>
+      <p class="muted">학급 대시보드에는 다른 친구들의 정서 기록이 있어서 선생님만 볼 수 있어요.</p>
+      <button class="btn olive" id="switchTeacher" type="button">교수자로 다시 로그인</button>
+    </div>
+
+    <div id="teacherBody">
+      <div class="card" style="margin-bottom:18px">
+        <div class="toolbar">
+          <label class="field"><span>단원</span><select id="tUnit"></select></label>
+          <label class="field"><span>차시</span><select id="tLesson"></select></label>
+          <div style="flex:1 1 260px;min-width:220px">
+            <div class="lesson-topic" id="tTopic" style="font-size:26px"></div>
+            <div class="lesson-meta" id="tMeta"></div>
+          </div>
+          <button class="btn sm ghost" id="resetDemo" type="button" title="이 차시의 시연용 상태를 처음으로 되돌립니다">시연 데이터 초기화</button>
+        </div>
+        <div class="timebar" id="tTimebar"></div>
+        <p class="small muted" style="margin:8px 0 0" id="tQuestion"></p>
+      </div>
+
+      <div class="grid g-4" id="kpis"></div>
+
+      <div class="card" style="margin-top:18px">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <h2>모둠별 학생 상태</h2>
+          <span class="small muted">학생 카드를 누르면 정서지원 사이클 기록과 권장 조치가 열려요.</span>
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="groups" id="groups"></div>
+        <div class="legend">
+          <span><i style="background:var(--red)"></i>개입 필요</span>
+          <span><i style="background:var(--yellow)"></i>AI 1차 지원 중</span>
+          <span><i style="background:var(--olive)"></i>탐구 복귀</span>
+          <span><i style="background:var(--teal-d)"></i>복귀 확인 완료</span>
+          <span><i style="background:var(--gray)"></i>미입력(입력은 선택)</span>
+        </div>
+      </div>
+
+      <div class="grid g-3" style="margin-top:18px">
+        <div class="card">
+          <h3>막힌 하위기능</h3>
+          <p class="small muted" style="margin:2px 0 0">학생이 ②단계에서 고른 하위기능 수</p>
+          <div class="bars" id="skillBars"></div>
+        </div>
+        <div class="card">
+          <h3>불편 강도 변화</h3>
+          <p class="small muted" style="margin:2px 0 0">입력 전 → AI 지원 직후 → 복귀 시 (평균, 1~5)</p>
+          <div class="bars" id="intBars"></div>
+        </div>
+        <div class="card" style="background:#FFF9E8">
+          <h3>교사 개입 기준</h3>
+          <ul class="criteria">
+            <li>AI 지원 직후 불편 강도 <b>4점 이상</b>이면 모둠을 방문해 개별 지원한다.</li>
+            <li>3점 이하라도 <b>교사 도움 요청</b>이나 <b>막힘 지속</b>이면 개입한다.</li>
+            <li>같은 하위기능에서 <b>2회 이상</b> 막히면 우선 확인한다.</li>
+            <li>지원 종료는 막힌 하위기능의 <b>기록·조작을 다시 시작</b>한 것으로 확인한다.</li>
+            <li>감정 공개 여부나 강도는 성적에 반영하지 않는다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="학생 상세" aria-hidden="true">
+  <button class="btn ghost sm close" id="drawerClose" type="button">닫기 ✕</button>
+  <div id="detail"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ================= storage helpers (all wrapped, page works without storage) ================= */
+const store = {
+  get(k, area){ try{ const v=(area||localStorage).getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } },
+  set(k, v, area){ try{ (area||localStorage).setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k, area){ try{ (area||localStorage).removeItem(k); }catch(e){} },
+};
+let SS; try{ SS = sessionStorage; }catch(e){ SS = null; }
+const K = { session:'dibut.session', lastId:'dibut.lastUser', lesson:'dibut.currentLesson', recs:'dibut.records', tstate:'dibut.teacherState' };
+const memSession = { v:null };
+
+/* ================= data from the unit micro designs ================= */
+const STRAT_NAMES = ['불일치 인식','조건·변인 점검','설명·가설 비교','후속 탐구 계획·실행','증거로 설명 수정·정당화'];
+const UNITS = {
+ 1:{ name:'산과 염기', weeks:'1~4주', goal:'Goal 1', goalText:'예상 밖 지시약 반응에서 관련 조건과 설명을 비교하고, 확인 탐구 뒤 증거로 설명을 검토한다.',
+   skills:[['1.1','지시약·산성·염기성의 기본 의미 진술'],['1.2','관찰 결과와 예상·해석 구별'],['1.3','용액의 공통 성질과 차이를 근거로 분류'],['1.4','예상 밖 결과와 관련된 조건 비교'],['1.5','조건 하나를 조절한 확인 탐구 및 설명 검토']],
+   strat:[['직접 본 색과 처음 예상이 어디서 달랐지?','3·7차시'],['어떤 장면의 기록을 먼저 볼까?','5~7차시'],['어떤 설명부터 확인할까?','6~7차시'],['무엇만 바꾸고 무엇을 같게 할까?','8~9차시'],['어느 기록을 근거로 설명을 유지하거나 고칠까?','10차시']],
+   lessons:[
+    ['1주',1,'지시약 실험 준비와 사전 진단','1.1 도입','선수 기능 확인','도움 요청 익히기','어느 문장이 기록에서 직접 확인한 사실이야?','사전 진단에서 관찰과 추측 구별이 어려움'],
+    ['1주',2,'지시약 반응으로 용액 분류하기','1.1·1.3','관찰 근거 확인','색 표현의 부담 완화','기준표에서 방금 본 색과 가장 가까운 색은 뭐야?','지시약의 색 이름이 헷갈림'],
+    ['1주',3,'무음 실험 영상에 자막 달기','1.2','① 불일치 인식','예상 밖 결과 받아들이기','영상에서 물을 더 넣는 장면도 봤어?','영상에서 본 사실과 추측이 헷갈림'],
+    ['2주',4,'산성 용액과 염기성 용액의 성질 관찰하기','1.3 적용','교과 개념과 관찰','모둠원과 비교할 때 자신감 유지','네 기록에는 어떤 변화가 있었다고 적혀 있어?','다른 모둠의 용액 관찰 결과와 달라 당황함'],
+    ['2주',5,'딱 한 장면만 다시 볼 수 있다면?','1.4','② 조건·변인 점검','막힌 지점과 도움 선택','선택한 장면에서 두 모둠은 각각 어떻게 준비했어?','두 모둠의 조건을 어디부터 비교할지 모르겠음'],
+    ['2주',6,'성질 관찰 기록을 비교하고 설명 세우기','1.4 연습','③ 설명 비교 연습','자기 판단 표현','네가 고른 설명과 연결되는 기록은 어느 부분이야?','친구와 설명이 달라 자기 생각을 말하기 어려움'],
+    ['3주',7,'두 용액을 섞었을 때 나타나는 변화 관찰하기','1.2·1.4 재적용','①~③ 혼합 상황에 적용','예상 밖 결과 기록하기','처음에 본 색과 나중에 본 색은 각각 뭐였어?','혼합 뒤 색이 예상과 달라 당황함'],
+    ['3주',8,'옆 모둠이 우리 계획서로 실험 준비하기','1.5 계획','④ 계획 세우기','계획 수정에 대한 부담 완화','두 컵에 처음 담을 산성 용액의 양은 계획서 어디에 적혀 있어?','옆 모둠의 질문을 받고 계획을 어디서부터 고칠지 모르겠음'],
+    ['3주',9,'한 조건만 바꾸어 혼합 실험 다시 하기','1.5 수행','④ 확인 탐구 수행','조절 후 반복 관찰','두 컵에서 방금 본 색을 한 줄씩 적어 볼래?','재실험 결과가 예상과 달라 기록을 멈춤'],
+    ['4주',10,'실험 보고서 정정란과 생활 속 이용 사례','1.5 설명','⑤ 증거로 설명 검토','설명 수정 수용','결과표의 어느 기록이 네 판단을 뒷받침해?','새 결과와 첫 설명이 달라 수정하기 어려움'],
+    ['4주',11,'생활 속 이용 사례에 적용하고 설명 비교하기','1.3·1.5 적용','새 사례 적용','스스로 근거 선택','어느 반응이 그 용액의 성질을 판단한 근거야?','생활 속 이용을 설명할 근거를 찾기 어려움'],
+    ['4주',12,'산과 염기 단원 최종 평가 (지필·Voice AI)','1.1~1.5','독립 적용','평가 전후 자기점검',null,'평가 부담']
+   ]},
+ 2:{ name:'물체의 운동', weeks:'5~8주', goal:'Goal 2', goalText:'운동 자료를 비교·해석하고 차이의 원인을 검토한다.',
+   skills:[['2.1','위치·거리·시간·속력의 기본 의미를 진술한다'],['2.2','동일한 기준에서 운동 자료를 비교한다'],['2.3','측정 결과와 그에 대한 해석을 구별한다'],['2.4','결과 차이와 관련된 조건·측정 요인을 찾아 비교한다'],['2.5','추가 측정·비교를 계획하고 근거로 운동 설명을 정당화한다']],
+   strat:[['무엇이 예상과 달랐지? 잰 것과 해석한 것을 나눴나?','6차시'],['바꾼 조건 말고 달랐던 조건이나 재는 방법은?','7차시'],['가능한 설명이 2개 이상인가? 어느 것이 기록과 더 맞나?','7차시'],['무엇 하나만 고정하고 몇 번 잴까?','8차시'],['처음 차이는 무엇 때문인가? 근거는?','8차시']],
+   lessons:[
+    ['5주',1,'운동하는 물체의 특징 찾기','2.1 도입','선수 기능 확인','디벗 입력·도움 요청 익히기','10초 전과 후의 위치가 달라졌나요?','운동 판단 기준이 헷갈림'],
+    ['5주',2,'자동차 5대의 운동 표현하기','2.1·2.3 도입','측정 근거 확인','예상과 다른 결과 받아들이기','예상과 다른 자동차 덕분에 새로 알게 된 것은?','예상한 자동차가 아니라 당황함'],
+    ['5주',3,'같은 시간 동안 이동한 거리로 빠르기 비교하기','2.2 도입','교과 개념과 측정','친구 답 대신 내 기록 믿기','두 동물이 달린 시간은 같았나요?','친구와 순서가 달라 부담'],
+    ['6주',4,'곰곰신문 교통수단의 속력 비교하기','2.1(속력)·2.2 연습','교과 개념과 비교','오개념이 드러날 때의 당황 조절','1시간 동안 간 거리로 바꾸면 어떻게 될까요?','“이동 거리가 길면 빠르다”는 생각이 흔들림'],
+    ['6주',5,'풍선 자동차 만들고 속력 예상 공개하기','2.1 정리·2.3 적용','전략 카드 소개·시범','제작 실패 좌절, 도움 요청','도움 요청 문장: “어디까지 했고 무엇이 막혔어요.”','제작이 잘 안 되어 좌절(기타: 제작)'],
+    ['6주',6,'풍선 자동차 속력 측정과 예상 밖 결과','2.2·2.3 적용','① 불일치 인식','“우리 모둠만 느리다” 재해석','그 문장은 잰 것인가요, 생각한 것인가요?','“우리 모둠만 느리다”, 측정 결과와 해석이 섞임'],
+    ['7주',7,'같은 자동차인데 왜 다를까? 원인 찾기','2.4','② 조건·변인 점검 / ③ 설명 비교','자기 탓을 확인할 요인으로 전환','초시계를 누른 순간이 두 모둠에서 같았나요?','무엇을 비교해야 할지 모름, “우리가 잘못 쟀다”'],
+    ['7주',8,'측정 요인 하나 고정하고 다시 재기','2.5','④ 계획·실행 / ⑤ 증거로 정당화','작은 성공, 설명 수정 수용','3번 값은 서로 비슷한가요? 다른 모둠 값과는?','결과가 또 예상과 달라 좌절'],
+    ['7주',9,'속력과 교통안전 자료 해석하기','2.2·2.3 재적용','새 사례 적용','사고 자료 앞 정서적 안전','이 문장에서 숫자로 잰 부분은 어디인가요?','사고 사진과 수치가 무서움'],
+    ['8주',10,'탐구 결과 발표와 설명 비교하기','2.4·2.5 적용','설명 비교·공유','스스로 근거 선택, 발표 부담 완화','설명을 바꾼 과정도 좋은 발표 자료예요. 어디부터 말할까요?','발표 부담 또는 결과가 달라 부끄러움'],
+    ['8주',11,'막힌 단계 보충·심화 탐구','2.1~2.5 수준별','막힌 단계 다시 하기','평가 불안 예방','7차시 비교표에서 초시계를 누른 순간을 어떻게 찾았나요?','측정 요인을 못 찾을 것 같음'],
+    ['8주',12,'물체의 운동 단원 최종 평가','2.1~2.5','독립 적용','평가 전후 자기점검',null,'평가 부담']
+   ]},
+ 3:{ name:'식물의 구조와 기능', weeks:'9~12주', goal:'Goal 3', goalText:'관찰 자료로 구조–기능 관계를 설명하고 설명을 수정한다.',
+   skills:[['3.1','세포·기관·증산 작용 등 기본 용어의 의미를 진술한다'],['3.2','관찰 사실(본 것)과 기능에 대한 추론(생각한 것)을 구별한다'],['3.3','관찰 자료를 근거로 식물의 구조–기능 관계를 설명한다'],['3.4','표본·기관 간 결과 차이와 관련된 조건을 찾아 비교한다'],['3.5','추가 관찰·비교를 계획하고 증거에 따라 설명을 수정·정당화한다']],
+   strat:[['무엇이 예상과 달랐지? 본 것과 기능에 대한 생각을 나눴나?','6차시'],['잎을 딴 것 말고 달랐던 조건(놓은 장소 등)은?','7차시'],['가능한 설명이 2개 이상인가? 어느 것이 관찰 결과와 더 맞나?','7차시'],['바꿀 조건 1개와 같게 할 조건은 무엇인가?','8차시'],['추가 관찰 결과는 어떠한가? 처음 설명을 수정/유지한 근거는?','8차시']],
+   lessons:[
+    ['9주',1,'세포는 어떤 모습일까요? (양파 표피세포)','교과 개념','—','실패 재해석, 심리적 안전감','조동나사를 돌려 재물대와 렌즈 거리를 조절해 보았나요?','현미경 초점이 맞지 않아 상이 보이지 않음'],
+    ['9주',2,'뿌리, 줄기, 잎, 꽃을 관찰해 볼까요?','교과 개념','—','타인 의존 감소, 관찰 신뢰','내가 직접 눈과 돋보기로 관찰한 특징이 무엇인가요?','친구의 그림·글과 내 기록이 달라 헷갈림'],
+    ['9주',3,'뿌리는 어떤 일을 할까요? (물 흡수)','교과 개념','—','귀인 재구성, 원인 조건 탐색','수면 위로 물이 증발했을 가능성이 있나요?','뿌리를 자른 모종도 물이 줄어들어 이유를 모르겠음'],
+    ['10주',4,'줄기는 어떤 일을 할까요? (물 이동)','교과 개념','—','조절 전략 실행, 작은 성공','줄기를 세로로 길게 잘라 붉은 선을 확인해 볼까요?','줄기 단면 자르기가 깔끔하지 않고 물관이 잘 안 보임'],
+    ['10주',5,'잎은 어떤 일을 할까요? (1) 양분 확인','3.1·3.2','카드 소개·시범','오답 두려움 완화, 불확실성 수용','‘청람색으로 변했다’는 눈으로 본 사실인가요, 생각한 것인가요?','청람색 변화가 관찰인지 추론인지 헷갈림'],
+    ['10주',6,'잎은 어떤 일을 할까요? (2) 증산 작용','3.3·3.2','① 불일치 인식','가설 수정의 긍정적 경험','화분 흙에서 올라온 수증기가 영향을 주었을까요?','잎을 뗀 비닐에도 물방울이 맺혀 가설이 틀린 것 같음'],
+    ['11주',7,'꽃은 어떤 일을 할까요? (꽃과 열매)','3.4','② 조건·변인 점검 / ③ 설명 비교','자기 판단 표현, 근거 토론','수술의 꽃가루가 암술머리로 옮겨가려면 어떤 조건이 필요할까요?','열매가 맺히는 조건 차이를 찾기 어려움'],
+    ['11주',8,'창의 융합: 여러 가지 식물의 특징 조사','3.5','④ 계획 / ⑤ 정당화','인지적 갈등 수용, 다양성 이해','바꿀 조건 하나만 정하고 나머지 조건은 모두 똑같이 맞춰볼까요?','바꿀 조건 1개와 같게 할 조건을 나누기 어려움'],
+    ['11주',9,'창의 융합: 식물 특징 동영상 기획','기획','—','또래 비교 불안 완화, 협동','친구 아이디어 중 과학적 근거가 명확한 부분은 어디인가요?','모둠 콘티 작성 중 의견이 달라 수용하기 어려움'],
+    ['12주',10,'식물의 구조와 기능 탐구 설계','설계','—','개방형 과제 부담 완화','바꿀 조건 1개와 측정 방법을 명확히 정해 볼까요?','탐구 질문과 가설이 정답인지 확신이 서지 않음'],
+    ['12주',11,'식물 탐구 수행·검증 및 동영상 상영회','제작·공유','—','재시도 의지, 자기효능감','우리 모둠 영상에서 가장 빛난 과학적 설명은 어디인가요?','실험 결과 오차가 생기거나 상영회 발표가 부담스러움'],
+    ['12주',12,'단원 최종 평가 및 성찰','3.1~3.5','①~⑤ 독립 적용','성장 지향 평가, 탐구 자신감',null,'평가 부담']
+   ]},
+ 4:{ name:'지구의 운동', weeks:'13~16주', goal:'Goal 4', goalText:'관찰·모형 자료로 현상을 설명하고 증거로 설명을 정당화한다.',
+   skills:[['4.1','자전·공전과 천체 위치 변화의 기본 의미를 진술한다'],['4.2','실제 관찰 자료와 모형이 제공하는 정보를 구별한다'],['4.3','천체 위치 변화와 지구 운동의 관계를 설명한다'],['4.4','예상과 다른 관찰·모형 결과와 관련된 조건을 찾는다'],['4.5','조건을 조절해 재관찰하고 증거로 설명을 수정·정당화한다']],
+   strat:[['예상과 실제 관찰·모형 기록은 어디가 다르지?','3차시'],['두 기록에서 다른 조건은 무엇이지?','5·7차시'],['가능한 설명 두 가지 중 무엇부터 확인할까?','5·7차시'],['한 조건만 바꾸고 무엇을 같게 둘까?','6·8~10차시'],['재관찰 기록으로 설명을 유지·수정·보류할까?','6·9·11차시']],
+   stratNote:'4단원 문서에는 전략 카드 질문이 따로 없어 다른 단원 형식에 맞춰 차시 활동에서 옮겨 적었습니다.',
+   lessons:[
+    ['13주',1,'지구의 운동 도입 및 탐구 경험 회상','4.1 도입 / 4.2 준비','선수 기능 확인','실패 경험 재해석·도움 요청','지구본이 제자리에서 도는 모습과 전등 주위를 도는 모습은 어떻게 달랐나요?','4.1 / 친구와 다른 설명이 틀릴까 걱정'],
+    ['13주',2,'하루 동안 태양의 위치 변화 관찰하기','4.1·4.2','관찰 근거 확인','예상 밖 결과 수용','실제 관찰 사진과 프로그램 화면 중 어느 자료에서 그 위치를 확인했나요?','4.2 / 예상한 태양 위치와 기록이 다름'],
+    ['13주',3,'밤 동안 별의 위치 변화 관찰하기','4.2 연습','① 불일치 인식','또래 정답 의존 완화','네가 확인한 별은 어느 시각, 어느 화면에 있었나요?','4.2 / 친구의 별 위치 표시와 내 기록이 다름'],
+    ['14주',4,'하루 동안 지구는 어떻게 운동할까요?','4.1·4.2 → 4.3','관찰·모형 관계 설명','예상 방향에 대한 불안 완화','두 회전 방향의 결과 중 어느 쪽이 실제 태양 위치 기록과 연결되나요?','4.3 / 태양의 이동 방향 예상이 빗나감'],
+    ['14주',5,'자전 모형에서 예상과 다른 결과의 조건 찾기','4.3 → 4.4','② 조건·변인 점검 / ③ 설명 비교','막힌 지점과 도움 선택','두 사진에서 회전 화살표와 방위 표시는 각각 어떻게 다른가요?','4.4 / 두 모둠의 결과가 달라 원인을 찾지 못함'],
+    ['14주',6,'낮과 밤 모형으로 재관찰하기','4.3·4.4 → 4.5 기초','④ 확인 탐구 / ⑤ 증거로 설명 검토','재시도·설명 수정 부담 완화','처음 위치와 다시 돌린 위치에서 빛을 받은 부분은 어떻게 달랐나요?','4.5 / 낮과 밤에 대한 예상과 실제 모형 결과가 다름'],
+    ['15주',7,'일 년 동안 지구는 어떻게 운동할까요?','4.1~4.3 → 4.4 재적용','①~③ 공전 모형에 적용','복잡한 탐구 상황에서 자신감 유지','두 사진의 카메라 방향과 지구본 위치 중 어떤 항목부터 비교할까요?','4.4 / 공전 모형의 촬영 조건이 많아 비교가 어려움'],
+    ['15주',8,'계절별 대표 별자리 관찰 및 확인 탐구 계획','4.2·4.4 → 4.5 계획','④ 계획 세우기','기존 생각과 새 증거의 불일치 수용','날짜와 관측 방향 중 하나만 바꾼다면 무엇을 같게 유지해야 하나요?','4.5 / 별자리 예상이 빗나가고 계획을 고쳐야 함'],
+    ['15주',9,'계절에 따라 별자리가 달라지는 까닭 검증하기','4.3·4.5 수행·설명','④ 확인 탐구 수행 / ⑤ 증거 검토','자기 판단과 근거 표현','어느 공전 위치에서 어떤 별자리를 보았나요? 그 기록은 첫 설명과 어떻게 다른가요?','4.5 / 재관찰 결과가 자신의 설명과 다름'],
+    ['16주',10,'디지털 자료로 지구의 운동 관찰 및 모형 설계','4.2·4.4·4.5 계획','④ 새로운 탐구 계획','개방형 과제에 대한 불안 완화','지금 정할 수 있는 변경 조건 하나는 무엇인가요?','4.5 / 정해진 답이 없는 모형 설계에서 멈춤'],
+    ['16주',11,'지구의 운동 모형 제작·검증 및 설명 비교','4.3~4.5 통합 적용','⑤ 증거로 설명 검토','재시도와 탐구 자신감','바꿀 부분 한 가지와 그대로 둘 부분은 무엇인가요?','4.5 / 모형 작동 결과가 예상과 다르거나 모둠 진행이 느림'],
+    ['16주',12,'지구의 운동 단원 최종 평가 (Voice AI 구술)','4.1~4.5','새 사례 개별 적용','평가 전후 자기점검',null,'평가 부담']
+   ]}
+};
+
+const EMOTIONS = [
+  ['당황','😳'],['불안','😟'],['좌절','😣'],['긴장','😬'],['혼란','😵‍💫'],
+  ['부담','😥'],['걱정','🥺'],['부끄러움','☺️'],['궁금함','🤔'],['괜찮음','🙂']
+];
+const EMO_ICON = Object.fromEntries(EMOTIONS);
+
+/* reason → teacher follow-up (4단원 '대시보드 확인과 후속 조치', 1·2단원 지원 방식) */
+const REASONS = [
+  {id:'diff',  t:'결과가 예상과 달라요', act:'첫 예상과 실제 관찰을 함께 보게 하고 기록한 행동을 인정한다.', end:'관찰 기록을 지우지 않고 한 줄 작성한다.'},
+  {id:'wrong', t:'실험을 잘못한 것 같아요', act:'자기 탓 대신 확인할 조건이나 측정 요인을 하나 고르게 한다.', end:'확인할 조건 한 가지를 비교표에 직접 적는다.'},
+  {id:'peer',  t:'친구·다른 모둠과 기록이 달라요', act:'자기 기록의 근거를 먼저 짚게 한다.', end:'자기 설명과 근거를 한 문장 제시한다.'},
+  {id:'sep',   t:'잰(본) 것과 생각한 것이 헷갈려요', act:'그 문장이 직접 잰(본) 것인지 생각한 것인지 묻고, 기록에서 확인한 사실을 고르게 한다.', end:'관찰(측정) 문장 한 줄을 고쳐 쓴다.'},
+  {id:'cmp',   t:'무엇을 비교해야 할지 모르겠어요', act:'사진 두 장 또는 설정표를 제공하고 비교할 조건을 하나 고르게 한다.', end:'조건 비교표 한 줄을 직접 완성한다.'},
+  {id:'plan',  t:'계획을 어떻게 고칠지 모르겠어요', act:'계획서에서 바꿀 조건과 유지할 조건을 다시 표시하게 한다.', end:'변경 조건 1개·유지 조건 2개 이상을 직접 표시한다.'},
+  {id:'again', t:'다시 해 봤는데 또 달라요', act:'증거가 보여 주는 범위와 설명 수정의 의미를 질문한다.', end:'근거를 찾아 설명을 유지·수정 또는 보류한다.'},
+  {id:'etc',   t:'기타 (제작·조작이 어려워요)', act:'“어디까지 했고 무엇이 막혔어요” 문장으로 모둠원·교사에게 도움을 청하게 한다.', end:'제작·조작을 다시 시작한다.'}
+];
+const REASON = Object.fromEntries(REASONS.map(r=>[r.id,r]));
+const HIGH_ACT = {act:'모둠을 방문해 학생과 비공개로 대화한다. 필요하면 휴식이나 추가 지원을 제공한다.', end:'학생과 합의한 다음 활동을 시작했는지 확인한다.'};
+
+const HELP = [
+  {id:'calm', i:'💛', t:'정서적 격려', s:'마음 다독이기'},
+  {id:'rec',  i:'📒', t:'기록 재확인', s:'내 기록 다시 보기'},
+  {id:'hint', i:'❓', t:'질문·힌트', s:'정답 대신 질문'},
+  {id:'tch',  i:'🙋', t:'선생님 도움', s:'바로 요청하기'}
+];
+const HELP_T = Object.fromEntries(HELP.map(h=>[h.id,h.t]));
+
+const NEXT_ACTIONS = ['기록 한 줄 직접 쓰기','첫 예상과 실제 기록 나란히 보기','조건 비교표 한 줄 채우기','바꿀 조건 1개·같게 할 조건 2개 쓰기','근거 문장 하나 쓰기','잠깐 쉬고 다시 시작하기'];
+
+const STEP_INFO = [
+  {n:1, t:'감정·강도', s:'1분'},
+  {n:2, t:'막힌 단계', s:'1분'},
+  {n:3, t:'AI 1차 지원', s:'2분'},
+  {n:4, t:'선생님 판단', s:'2분'},
+  {n:5, t:'다시 탐구로', s:'2분'}
+];
+/* hand-drawn style icons in the design's orange/yellow/olive */
+const STEP_ICONS = [
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="#F4DC72" stroke="#E5A54B" stroke-width="4"/><circle cx="24" cy="28" r="3" fill="#E5A54B"/><circle cx="40" cy="28" r="3" fill="#E5A54B"/><path d="M22 40c6 6 14 6 20 0" fill="none" stroke="#E5A54B" stroke-width="4" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="15" fill="#fff" stroke="#E5A54B" stroke-width="5"/><path d="M38 38l14 14" stroke="#E5A54B" stroke-width="8" stroke-linecap="round"/><path d="M38 38l14 14" stroke="#F4DC72" stroke-width="3" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 64 64"><path d="M32 12a14 14 0 0 0-8 25c2 2 3 4 3 7h10c0-3 1-5 3-7a14 14 0 0 0-8-25z" fill="#F4DC72" stroke="#E5A54B" stroke-width="4" stroke-linejoin="round"/><path d="M27 49h10M28 54h8" stroke="#E5A54B" stroke-width="4" stroke-linecap="round"/><path d="M10 22l5 2M54 22l-5 2M16 9l4 4M48 9l-4 4M32 2v5" stroke="#E5A54B" stroke-width="3" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#fff" stroke="#E5A54B" stroke-width="5"/><circle cx="32" cy="32" r="15" fill="#A8AE45"/><circle cx="32" cy="32" r="7" fill="#E5A54B"/><path d="M32 32l20-20M46 10l7 1 1 7" stroke="#E5A54B" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+ '<svg viewBox="0 0 64 64"><path d="M8 52h48" stroke="#E5A54B" stroke-width="4" stroke-linecap="round"/><rect x="12" y="42" width="8" height="10" rx="1" fill="#E5A54B"/><rect x="24" y="36" width="8" height="16" rx="1" fill="#E5A54B"/><rect x="36" y="30" width="8" height="22" rx="1" fill="#E5A54B"/><path d="M12 34l14-8 8 4 18-14" fill="none" stroke="#E5A54B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 14h7v7" fill="none" stroke="#E5A54B" stroke-width="4" stroke-linecap="round"/></svg>'
+];
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function fmtTime(ts){ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function lessonObj(u,n){ const L=UNITS[u].lessons[n-1]; return {week:L[0],n:L[1],topic:L[2],skill:L[3],strat:L[4],focus:L[5],q:L[6],reason:L[7]}; }
+function currentLesson(){ const c=store.get(K.lesson)||{u:2,n:6}; return (UNITS[c.u] && c.n>=1 && c.n<=12)? c : {u:2,n:6}; }
+function lessonKey(c){ return c.u+'-'+c.n; }
+function timebarHTML(isEval){
+  const parts = isEval
+    ? [['평가 전 정서지원',2,true],['개념 평가',8],['구술·수행 평가',25],['평가 후 정서지원·성찰',5,true]]
+    : [['사전',4],['내용·안내',5],['1차 탐구',11],['정서지원',8,true],['탐구 복귀',7],['평가',3],['후속',2]];
+  const colors=['#F4DC72','#FBEFB8','#EEF0CF','#E2F0F0','#F6F8E6','#FDEBD0','#F4DC72'];
+  return parts.map((p,i)=>`<div class="${p[2]?'es':''}" style="flex:${p[1]};background:${p[2]?'':colors[i%colors.length]}" title="${p[0]} ${p[1]}분">${p[1]>=7||p[2]?p[0]+' '+p[1]+'분':p[1]+'분'}</div>`).join('');
+}
+
+/* ================= session / login ================= */
+let session = null;
+let loginRole = 'student';
+
+function loadSession(){
+  return store.get(K.session) || (SS && store.get(K.session, SS)) || memSession.v;
+}
+function saveSession(s, keep){
+  store.del(K.session); if(SS) store.del(K.session, SS);
+  if(keep) store.set(K.session, s); else if(SS) store.set(K.session, s, SS);
+  memSession.v = s;
+}
+function setLoginRole(r){
+  loginRole=r;
+  $$('.role-btn').forEach(b=>b.setAttribute('aria-pressed', b.dataset.role===r));
+  $('#idLabel').textContent = r==='student' ? '이름 (학생 아이디)' : '이름 (교사 아이디)';
+  $('#loginId').placeholder = r==='student' ? '예: 김하린' : '예: 담임 선생님';
+}
+function showLogin(){
+  $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
+  const last = store.get(K.lastId);
+  if(last && last.id){
+    $('#recentBox').classList.remove('hidden');
+    $('#recentAv').textContent = last.id.slice(0,1);
+    $('#recentAv').style.background = last.role==='teacher' ? 'var(--orange)' : 'var(--olive)';
+    $('#recentName').textContent = last.id;
+    $('#recentMeta').textContent = `${last.role==='teacher'?'교수자':'학습자'} · ${last.cls||''} · 최근 로그인 ${last.at?fmtTime(last.at):''}`;
+    $('#loginId').value = last.id; setLoginRole(last.role||'student');
+    if(last.cls) $('#loginClass').value = last.cls;
+  } else { $('#recentBox').classList.add('hidden'); setLoginRole('student'); }
+  $('#loginPw').value='';
+}
+function doLogin(id, role, cls, keep, saveId){
+  const prev = store.get(K.lastId);
+  session = {id, role, cls, keep, at:Date.now(), prevAt: prev && prev.id===id ? prev.at : null};
+  saveSession(session, keep);
+  if(saveId) store.set(K.lastId, {id, role, cls, at:session.at}); else store.del(K.lastId);
+  startApp(true);
+}
+$$('.role-btn').forEach(b=>b.addEventListener('click',()=>setLoginRole(b.dataset.role)));
+function submitLogin(){
+  const id = $('#loginId').value.trim();
+  if(!id){ $('#loginId').focus(); return; }
+  doLogin(id, loginRole, $('#loginClass').value, $('#keepLogin').checked, $('#saveId').checked);
+}
+$('#loginBtn').addEventListener('click', submitLogin);
+['#loginId','#loginPw'].forEach(sel=>$(sel).addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitLogin(); } }));
+$('#recentGo').addEventListener('click', ()=>{
+  const last = store.get(K.lastId); if(!last) return;
+  doLogin(last.id, last.role||'student', last.cls||'6학년 2반', $('#keepLogin').checked, true);
+});
+$('#logoutBtn').addEventListener('click', ()=>{
+  store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
+  selStu=null; setDrawer(false); showLogin(); toast('로그아웃했어요. 아이디는 다음 로그인을 위해 기억해 둘게요.');
+});
+$('#switchTeacher').addEventListener('click', ()=>{
+  store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
+  showLogin(); setLoginRole('teacher'); $('#loginId').value=''; $('#loginId').focus();
+});
+
+/* ================= app shell ================= */
+let activeTab = 'student';
+function startApp(fresh){
+  $('#loginView').classList.add('hidden'); $('#appView').classList.remove('hidden');
+  const isT = session.role==='teacher';
+  $('#userAv').textContent = session.id.slice(0,1);
+  $('#userAv').style.background = isT ? 'var(--orange)' : 'var(--olive)';
+  $('#userName').textContent = session.id + (isT?'':'');
+  const since = session.prevAt ? ` · 지난 접속 ${fmtTime(session.prevAt)}` : '';
+  $('#userMeta').textContent = `${isT?'교수자':'학습자'} · ${session.keep?'로그인 유지 중':'이 창에서만 로그인'}${since}`;
+  $('#clsLabel').textContent = session.cls || '6학년 2반';
+  $('#tabTeacher').innerHTML = '🌻 교수자' + (isT?'':'<span class="lock">🔒</span>');
+  setTab(isT ? 'teacher' : 'student');
+  if(fresh) toast(`${session.id}${isT?' 선생님':''}, 반가워요! ${session.keep?'다음에 열어도 로그인이 유지돼요.':''}`);
+}
+function setTab(t){
+  activeTab=t;
+  $$('.tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t));
+  $('#studentPane').classList.toggle('hidden', t!=='student');
+  $('#teacherPane').classList.toggle('hidden', t!=='teacher');
+  if(t==='student'){ setDrawer(false); renderStudent(); } else renderTeacher();
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+
+/* ================= STUDENT ================= */
+let wiz = null; // in-progress cycle
+function newWiz(){ const c=currentLesson(); return {step:1, u:c.u, n:c.n, emo:null, pre:null, conf:null, skipped:false, skill:null, reason:null, help:null, aiPost:null, wantTeacher:false, rest:false, post:null, next:null, note:''}; }
+
+function renderStudent(){
+  const c = currentLesson(), U = UNITS[c.u], L = lessonObj(c.u,c.n);
+  const isEval = c.n===12;
+  $('#sLessonUnit').textContent = `${c.u}단원 ${U.name} · ${L.week} ${L.n}차시`;
+  $('#sLessonTopic').textContent = L.topic;
+  $('#sLessonMeta').innerHTML = `<span class="pill o">하위기능 ${esc(L.skill)}</span><span class="pill g">전략 ${esc(L.strat)}</span><span class="pill t">정서 초점: ${esc(L.focus)}</span>`;
+  const first = session.role==='student' ? session.id.replace(/^김/,'') : '하린';
+  $('#sGreeting').textContent = isEval
+    ? `${first}아, 오늘은 평가 날이에요. 평가 중에는 힌트 대신 마음을 다독이는 도움만 있어요. 천천히 말해도 괜찮아요.`
+    : `${first}아, 결과가 예상과 달라도 실패가 아니에요. 다시 확인할 정보예요.`;
+  $('#sTimebar').innerHTML = timebarHTML(isEval);
+  $('#sGoalLabel').textContent = `${U.goal} · ${c.u}단원 ${U.name} (${U.weeks})`;
+  $('#sGoal').textContent = U.goalText;
+  $('#sSkillList').innerHTML = U.skills.map(s=>`<li><span class="id">${s[0]}</span><span>${esc(s[1])}</span></li>`).join('');
+  if(!wiz || wiz.u!==c.u || wiz.n!==c.n) wiz = newWiz();
+  renderJourney(); renderWizard(); renderHistory(); renderStrat();
+}
+function renderJourney(){
+  $('#journey').innerHTML = STEP_INFO.map((s,i)=>{
+    const cls = wiz.step===s.n ? 'on' : (wiz.step>s.n ? 'done' : '');
+    return `<div class="jstep ${cls}">${STEP_ICONS[i]}<b>${'①②③④⑤'[i]} ${s.t}</b><span>${s.s}</span></div>`;
+  }).join('');
+}
+function pressed(v,cur){ return `aria-pressed="${v===cur}"`; }
+function scaleHTML(name, cur){
+  const lab=['괜찮아요','조금','보통','많이','아주 많이'];
+  return `<div class="scale" data-scale="${name}">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" ${pressed(i,cur)}>${i}<small>${lab[i-1]}</small></button>`).join('')}</div>`;
+}
+function renderWizard(){
+  const c = currentLesson(), U=UNITS[c.u], L=lessonObj(c.u,c.n), isEval=c.n===12;
+  const w = wiz; let h='';
+  if(w.step===1){
+    h = `<div class="wiz-head"><h3>① 지금 마음은 어때요?</h3><span class="pill">비공개 · 선택</span></div>
+      <p class="small muted" style="margin:0">감정을 고르고 불편한 정도를 1~5로 골라요. 말하고 싶지 않으면 건너뛰어도 돼요.</p>
+      <div class="emo-grid">${EMOTIONS.map(e=>`<button type="button" class="emo" data-emo="${e[0]}" ${pressed(e[0],w.emo)}><i>${e[1]}</i><span>${e[0]}</span></button>`).join('')}</div>
+      <div class="lbl">불편한 정도</div>${scaleHTML('pre', w.pre)}
+      <div class="lbl">탐구를 다시 할 수 있다는 자신감 <span class="muted small">(선택)</span></div>${scaleHTML('conf', w.conf)}
+      <div class="wiz-foot"><button class="btn ghost sm" data-act="skip">건너뛰기</button><button class="btn" data-act="next" ${w.emo&&w.pre?'':'disabled'}>다음</button></div>`;
+  }
+  else if(w.step===2){
+    const skillChips = U.skills.map(s=>`<button type="button" class="chip skill" data-skill="${s[0]}" ${pressed(s[0],w.skill)}><b>${s[0]}</b> ${esc(s[1])}</button>`).join('')
+      + `<button type="button" class="chip skill" data-skill="기타" ${pressed('기타',w.skill)}>기타 (제작·조작 등)</button>`;
+    h = `<div class="wiz-head"><h3>② 어디에서 막혔어요?</h3><span class="pill o">예: ${esc(L.reason)}</span></div>
+      <div class="lbl">막힌 활동 (하위기능)</div><div class="chips">${skillChips}</div>
+      <div class="lbl">막힌 이유</div><div class="chips">${REASONS.map(r=>`<button type="button" class="chip" data-reason="${r.id}" ${pressed(r.id,w.reason)}>${esc(r.t)}</button>`).join('')}</div>
+      <div class="wiz-foot"><button class="btn ghost sm" data-act="back">이전</button><button class="btn" data-act="next" ${w.skill&&w.reason?'':'disabled'}>AI에게 도움 받기</button></div>`;
+  }
+  else if(w.step===3){
+    const helps = isEval ? HELP.filter(x=>x.id==='calm'||x.id==='tch') : HELP;
+    let ai='';
+    if(w.help){
+      const emo = w.emo || '그 마음';
+      const msg = {
+        calm:`${emo}${/[가-힣]$/.test(emo)&&hasJong(emo)?'이':'가'} 드는 건 열심히 탐구했다는 뜻이기도 해요. 예상과 다른 결과는 실패가 아니라 다시 확인할 정보예요. 숨을 한 번 크게 쉬고, 기록은 지우지 말고 그대로 두세요.`,
+        rec:`첫 예상과 실제 기록을 나란히 놓고 볼까요? 지금 기록에서 <b>직접 재거나 본 것</b> 한 줄에 표시해 보세요. 그 한 줄이 다음 탐구의 출발점이에요.`,
+        hint: L.q ? `정답 대신 질문 하나를 줄게요. <q>${esc(L.q)}</q>` : '평가 중에는 힌트를 줄 수 없어요. 대신 천천히 생각할 시간을 가져요.',
+        tch:`선생님께 도움 요청을 바로 보냈어요. 선생님이 오시면 <q>어디까지 했고 무엇이 막혔어요</q>로 말해 보세요.`
+      }[w.help];
+      ai = `<div class="bubble me"><div class="who">나</div>${esc(w.emo||'')} ${w.pre?w.pre+'점':''} · ${esc(w.skill)} · ${esc(REASON[w.reason].t)}</div>
+        <div class="bubble"><div class="who">🌼 디벗 AI</div>${msg}</div>
+        <div class="lbl">도움을 받고 난 지금, 불편한 정도는?</div>${scaleHTML('aiPost', w.aiPost)}`;
+    }
+    h = `<div class="wiz-head"><h3>③ 어떤 도움이 필요해요?</h3><span class="pill t">AI는 정답 대신 질문으로 도와요</span></div>
+      ${isEval?'<div class="alert calm"><i>🕊️</i><div class="small">평가 차시에는 인지적 힌트 없이 마음을 다독이는 도움만 제공해요.</div></div>':''}
+      <div class="help-grid">${helps.map(x=>`<button type="button" class="help" data-help="${x.id}" ${pressed(x.id,w.help)}><i>${x.i}</i><b>${x.t}</b><span>${x.s}</span></button>`).join('')}</div>
+      ${ai}
+      <div class="wiz-foot"><button class="btn ghost sm" data-act="back">이전</button><button class="btn" data-act="next" ${w.help&&w.aiPost?'':'disabled'}>다음</button></div>`;
+  }
+  else if(w.step===4){
+    const high = (w.aiPost||0)>=4 || w.help==='tch';
+    h = `<div class="wiz-head"><h3>④ 선생님이 함께 볼게요</h3><span class="pill">AI 지원 직후 ${w.aiPost||'-'}점</span></div>
+      ${high
+        ? `<div class="alert warm"><i>🙋</i><div><b>선생님께 알림이 갔어요.</b><br><span class="small">곧 모둠으로 오실 거예요. 기다리는 동안 잠깐 쉬어도 괜찮아요.</span></div></div>`
+        : `<div class="alert calm"><i>🌿</i><div><b>선생님이 대시보드에서 확인하고 있어요.</b><br><span class="small">아직 불편하면 아래에서 선생님 도움이나 잠깐 휴식을 고를 수 있어요.</span></div></div>`}
+      <div class="chips">
+        <button type="button" class="chip" data-toggle="wantTeacher" aria-pressed="${w.wantTeacher||w.help==='tch'}">🙋 선생님 도움 받기</button>
+        <button type="button" class="chip" data-toggle="rest" aria-pressed="${w.rest}">☕ 잠깐 휴식하기</button>
+      </div>
+      <div class="lbl">선생님께 하고 싶은 말 <span class="muted small">(선택)</span></div>
+      <textarea id="noteBox" placeholder="예: 비교표 두 번째 칸에서 막혔어요.">${esc(w.note)}</textarea>
+      <div class="wiz-foot"><button class="btn ghost sm" data-act="back">이전</button><button class="btn" data-act="next">다음</button></div>`;
+  }
+  else if(w.step===5){
+    h = `<div class="wiz-head"><h3>⑤ 다시 탐구로 돌아가요</h3><span class="pill g">이어지는 탐구 복귀 7분</span></div>
+      <div class="lbl">지금 불편한 정도</div>${scaleHTML('post', w.post)}
+      <div class="lbl">돌아가서 할 첫 행동</div>
+      <div class="chips">${NEXT_ACTIONS.map(a=>`<button type="button" class="chip" data-next="${esc(a)}" ${pressed(a,w.next)}>${esc(a)}</button>`).join('')}</div>
+      <p class="small muted" style="margin:0">막혔던 <b>${esc(w.skill||'활동')}</b>(으)로 돌아가요.</p>
+      <div class="wiz-foot"><button class="btn ghost sm" data-act="back">이전</button><button class="btn olive" data-act="finish" ${w.post&&w.next?'':'disabled'}>탐구로 돌아가기</button></div>`;
+  }
+  else if(w.step===6){
+    const d = (w.pre||0)-(w.post||0);
+    h = `<div class="done-box"><div class="big">다시 탐구하러 가요!</div>
+      ${w.skipped?'<p class="muted">오늘은 입력을 건너뛰었어요. 필요하면 언제든 다시 열 수 있어요.</p>':
+      `<p class="delta">${w.pre}점 <span style="color:var(--orange)">→</span> ${w.aiPost}점 <span style="color:var(--orange)">→</span> ${w.post}점</p>
+       <p class="muted">${d>0?`불편함이 ${d}점 줄었어요. `:''}첫 행동: <b>${esc(w.next)}</b></p>`}
+      <button class="btn ghost sm" data-act="restart">새로 입력하기</button></div>`;
+  }
+  $('#wizBody').innerHTML = h;
+  renderJourney();
+}
+function hasJong(s){ const c=s.charCodeAt(s.length-1)-0xAC00; return c>=0 && c<=11171 && c%28!==0; }
+
+$('#wizBody').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const w = wiz;
+  if(b.dataset.emo){ w.emo=b.dataset.emo; }
+  else if(b.closest('[data-scale]')){ w[b.closest('[data-scale]').dataset.scale]=+b.dataset.v; }
+  else if(b.dataset.skill){ w.skill=b.dataset.skill; }
+  else if(b.dataset.reason){ w.reason=b.dataset.reason; }
+  else if(b.dataset.help){ w.help=b.dataset.help; if(w.help==='tch'){ w.wantTeacher=true; } saveLive(); }
+  else if(b.dataset.toggle){ w[b.dataset.toggle]=!w[b.dataset.toggle]; if(b.dataset.toggle==='wantTeacher'&&w.wantTeacher) toast('선생님께 도움 요청을 보냈어요.'); saveLive(); }
+  else if(b.dataset.next){ w.next=b.dataset.next; }
+  else if(b.dataset.act==='next'){ if(w.step===4){ w.note=($('#noteBox')||{}).value||''; } w.step++; if(w.step===2||w.step===3) saveLive(); }
+  else if(b.dataset.act==='back'){ if(w.step===4){ w.note=($('#noteBox')||{}).value||''; } w.step=Math.max(1,w.step-1); }
+  else if(b.dataset.act==='skip'){ w.skipped=true; w.step=6; finishCycle(true); }
+  else if(b.dataset.act==='finish'){ finishCycle(false); w.step=6; }
+  else if(b.dataset.act==='restart'){ wiz=newWiz(); }
+  renderWizard();
+});
+$('#wizBody').addEventListener('input', e=>{ if(e.target.id==='noteBox') wiz.note=e.target.value; });
+
+function allRecs(){ return store.get(K.recs)||[]; }
+function saveLive(){
+  // share in-progress state with the teacher dashboard (same browser)
+  if(!session) return;
+  const recs = allRecs().filter(r=>!(r.live && r.user===session.id));
+  recs.push(Object.assign({}, wiz, {live:true, user:session.id, at:Date.now()}));
+  store.set(K.recs, recs.slice(-200));
+}
+function finishCycle(skipped){
+  const recs = allRecs().filter(r=>!(r.live && r.user===session.id));
+  recs.push(Object.assign({}, wiz, {live:false, done:true, skipped, user:session.id, at:Date.now()}));
+  store.set(K.recs, recs.slice(-200));
+  renderHistory();
+  toast(skipped?'건너뛰었어요. 기록은 남기지 않았어요.':'기록을 저장했어요. 선생님 대시보드에 반영돼요.');
+}
+function renderHistory(){
+  const mine = allRecs().filter(r=>r.user===(session&&session.id) && r.done && !r.skipped).reverse();
+  if(!mine.length){ $('#histList').innerHTML = `<li><span class="muted small">아직 기록이 없어요. 왼쪽에서 첫 마음을 입력해 보세요.</span></li>`; return; }
+  $('#histList').innerHTML = mine.slice(0,6).map(r=>`<li><span class="emo-i">${EMO_ICON[r.emo]||'🙂'}</span>
+    <div class="t"><b>${r.u}단원 ${r.n}차시 · ${esc(r.emo)} · ${esc(r.skill)}</b><span>${esc(REASON[r.reason]?REASON[r.reason].t:'')} · ${esc(HELP_T[r.help]||'')} · ${fmtTime(r.at)}</span></div>
+    <span class="arrow">${r.pre}<span style="color:var(--orange)">→</span>${r.post}</span></li>`).join('');
+}
+function renderStrat(){
+  const c=currentLesson(), U=UNITS[c.u];
+  const cols=[['#F4DC72','#E5A54B','-1.2deg'],['#A3CBCD','#6FA4A8','1deg'],['#A8AE45','#848A2C','-0.6deg'],['#E5A54B','#C9862C','0.8deg'],['#F4DC72','#A8AE45','-1deg']];
+  $('#stratCards').innerHTML = U.strat.map((s,i)=>`<div class="scard" style="--c:${cols[i][0]};--c2:${cols[i][1]};--r:${cols[i][2]}">
+    <div class="n">${'①②③④⑤'[i]}</div><b>${STRAT_NAMES[i]}</b><p>“${esc(s[0])}”</p><div class="when"><span class="pill">${esc(s[1])}</span></div></div>`).join('')
+    + (U.stratNote?`<p class="small muted" style="grid-column:1/-1;margin:0">※ ${esc(U.stratNote)}</p>`:'');
+}
+
+/* ================= TEACHER ================= */
+let selStu = null, filter = 'all';
+function tState(key){ const all=store.get(K.tstate)||{}; return all[key]||{}; }
+function setTState(key, sid, patch){ const all=store.get(K.tstate)||{}; all[key]=all[key]||{}; all[key][sid]=Object.assign({}, all[key][sid]||{}, patch); store.set(K.tstate, all); }
+
+function reasonIdFromText(t){
+  if(/제작|기타|조작|현미경|자르기/.test(t)) return 'etc';
+  if(/친구|다른 모둠|순서|의견|발표/.test(t)) return 'peer';
+  if(/잘못|자기 탓|고장/.test(t)) return 'wrong';
+  if(/관찰인지|추측|사실|해석|잰 것|색 이름|수치/.test(t)) return 'sep';
+  if(/비교|조건|원인|요인/.test(t)) return 'cmp';
+  if(/계획|고칠/.test(t)) return 'plan';
+  if(/또|재관찰|재실험|가설/.test(t)) return 'again';
+  return 'diff';
+}
+function skillFromText(u,t){ const m=t.match(new RegExp(u+'\\.[1-5]')); return m?m[0]:null; }
+
+/* simulated class: 20 students, 5 groups of 4 (PBL4 이질 모둠). 1번은 페르소나 김하린 */
+function buildClass(c){
+  const U=UNITS[c.u], L=lessonObj(c.u,c.n), isEval=c.n===12;
+  const rnd = mulberry(c.u*1000+c.n*17+7);
+  const lessonSkills = (L.skill.match(new RegExp(c.u+'\\.[1-5]','g'))||U.skills.map(s=>s[0]));
+  const rangeM = L.skill.match(new RegExp(c.u+'\\.([1-5])~'+c.u+'\\.([1-5])'));
+  let pool = lessonSkills;
+  if(rangeM){ pool=[]; for(let i=+rangeM[1]; i<=+rangeM[2]; i++) pool.push(c.u+'.'+i); }
+  if(!pool.length) pool = ['기타'];
+  const featuredReason = reasonIdFromText(L.reason);
+  const featuredSkill = skillFromText(c.u,L.reason) || pool[pool.length-1];
+  const emos = ['당황','불안','좌절','긴장','혼란','부담','걱정','부끄러움'];
+  const stus=[];
+  for(let i=0;i<20;i++){
+    const id='s'+(i+1);
+    const name = i===0 ? '김하린' : `${String(i+1).padStart(2,'0')}번 학생`;
+    const type = i===0 ? '하린이 유형' : (i<=9 ? '하린이 유형' : (i<=17?'자기주도':'우수'));
+    let rec=null;
+    const r=rnd();
+    const inputP = type==='하린이 유형'?0.85:(type==='자기주도'?0.5:0.3);
+    if(i===0 || r<inputP){
+      const pre = Math.min(5, Math.max(2, Math.round(2 + rnd()*3 + (type==='하린이 유형'?0.4:-0.4))));
+      const drop = Math.floor(rnd()*3);
+      const aiPost = Math.max(1, pre - drop);
+      const stage = rnd();
+      const feat = i===0 || rnd()<0.45;
+      rec = {
+        emo: i===0 ? (emos[Math.floor(rnd()*3)]) : emos[Math.floor(rnd()*emos.length)],
+        pre: i===0 ? 4 : pre,
+        skill: feat ? featuredSkill : pool[Math.floor(rnd()*pool.length)],
+        reason: feat ? featuredReason : REASONS[Math.floor(rnd()*7)].id,
+        help: isEval ? (rnd()<0.8?'calm':'tch') : HELP[Math.floor(rnd()*HELP.length)].id,
+        aiPost: i===0 ? 4 : aiPost,
+        step: i===0 ? 4 : (stage<0.18?3:(stage<0.35?4:5)),
+        repeat: rnd()<0.12 ? 2 : 1,
+        post: null, next:null, note:''
+      };
+      if(rec.step>=5){ rec.post = Math.max(1, rec.aiPost - Math.floor(rnd()*2)); rec.next = NEXT_ACTIONS[Math.floor(rnd()*5)]; rec.done=true; rec.step=5; }
+      if(rec.help==='tch') rec.wantTeacher=true;
+    }
+    stus.push({id, name, group:Math.floor(i/4)+1, type, rec, live:false});
+  }
+  // real records from the student tab (same browser) replace seat 1
+  const live = allRecs().filter(r=>r.u===c.u && r.n===c.n && !r.skipped).sort((a,b)=>b.at-a.at)[0];
+  if(live){
+    stus[0].name = live.user; stus[0].live=true;
+    stus[0].rec = {emo:live.emo, pre:live.pre, skill:live.skill, reason:live.reason, help:live.help, aiPost:live.aiPost,
+      step: live.done?5:live.step, post:live.post, next:live.next, note:live.note, wantTeacher:live.wantTeacher, rest:live.rest, done:live.done,
+      repeat: allRecs().filter(r=>r.user===live.user && r.done && r.skill===live.skill && r.u===c.u).length, at:live.at};
+  }
+  const ts = tState(lessonKey(c));
+  stus.forEach(s=>{ s.t = ts[s.id]||{}; s.status = statusOf(s); });
+  return stus;
+}
+function statusOf(s){
+  const r=s.rec; if(!r || !r.emo) return 'none';
+  if(s.t.confirmed) return 'ok';
+  const need = (r.aiPost>=4) || r.wantTeacher || r.help==='tch' || (r.repeat>=2);
+  if(need && !s.t.visited) return 'need';
+  if(r.done || r.step>=5) return 'back';
+  if(s.t.visited) return 'back';
+  return 'ai';
+}
+const STATUS_LBL = {need:'개입 필요', ai:'AI 지원 중', back:'탐구 복귀', ok:'복귀 확인', none:'미입력'};
+
+function fillLessonSelects(){
+  const c=currentLesson();
+  $('#tUnit').innerHTML = Object.entries(UNITS).map(([k,U])=>`<option value="${k}" ${+k===c.u?'selected':''}>${k}단원 ${U.name}</option>`).join('');
+  $('#tLesson').innerHTML = UNITS[c.u].lessons.map(L=>`<option value="${L[1]}" ${L[1]===c.n?'selected':''}>${L[0]} ${L[1]}차시</option>`).join('');
+}
+$('#tUnit').addEventListener('change', e=>{ store.set(K.lesson,{u:+e.target.value, n:6}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
+$('#tLesson').addEventListener('change', e=>{ const c=currentLesson(); store.set(K.lesson,{u:c.u, n:+e.target.value}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
+$('#resetDemo').addEventListener('click', ()=>{
+  const c=currentLesson(); const all=store.get(K.tstate)||{}; delete all[lessonKey(c)]; store.set(K.tstate, all); renderTeacher(); toast('이 차시의 교사 확인 상태를 초기화했어요.');
+});
+
+function renderTeacher(){
+  const isT = session && session.role==='teacher';
+  $('#teacherLocked').classList.toggle('hidden', isT);
+  $('#teacherBody').classList.toggle('hidden', !isT);
+  if(!isT){ setDrawer(false); return; }
+  fillLessonSelects();
+  const c=currentLesson(), U=UNITS[c.u], L=lessonObj(c.u,c.n), isEval=c.n===12;
+  $('#tTopic').textContent = L.topic;
+  $('#tMeta').innerHTML = `<span class="pill o">하위기능 ${esc(L.skill)}</span><span class="pill g">전략 ${esc(L.strat)}</span><span class="pill t">정서 초점: ${esc(L.focus)}</span>`;
+  $('#tTimebar').innerHTML = timebarHTML(isEval);
+  $('#tQuestion').innerHTML = isEval
+    ? '평가 차시: AI·교사는 인지적 단서 없이 중립적 정서지원만 제공하고 지원 내역을 기록합니다.'
+    : `이 차시 AI 1차 지원 질문 예시: <b>“${esc(L.q)}”</b> · 예상 막힘: ${esc(L.reason)}`;
+
+  const stus = buildClass(c);
+  const cnt = k=>stus.filter(s=>s.status===k).length;
+  const inputs = stus.filter(s=>s.status!=='none');
+  const tchReq = stus.filter(s=>s.rec && (s.rec.help==='tch'||s.rec.wantTeacher)).length;
+  $('#kpis').innerHTML = [
+    ['오늘 입력한 학생', `${inputs.length}<span style="font-size:22px">/20</span>`, '입력은 선택 사항', 'var(--olive)'],
+    ['개입 필요', cnt('need'), 'AI 지원 후 4점 이상 · 요청 · 반복 막힘', 'var(--red)'],
+    ['교사 도움 요청', tchReq, '③·④단계에서 직접 요청', 'var(--orange)'],
+    ['탐구 복귀', cnt('back')+cnt('ok'), `복귀 확인 완료 ${cnt('ok')}명`, 'var(--teal-d)']
+  ].map(k=>`<div class="kpi" style="--c:${k[3]}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+
+  const F=[['all','전체'],['need','개입 필요'],['ai','AI 지원 중'],['back','탐구 복귀'],['ok','복귀 확인'],['none','미입력']];
+  $('#filters').innerHTML = F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" ${pressed(f[0],filter)}>${f[1]} ${f[0]==='all'?20:cnt(f[0])}</button>`).join('');
+
+  let gh='';
+  for(let g=1; g<=5; g++){
+    const mem = stus.filter(s=>s.group===g);
+    gh += `<div class="group"><h4>${g}모둠</h4>` + mem.map(s=>{
+      const r=s.rec, hide = filter!=='all' && s.status!==filter;
+      return `<button type="button" class="stu s-${s.status} ${selStu===s.id?'sel':''}" data-sid="${s.id}" style="${hide?'opacity:.25':''}">
+        <div class="row1"><span class="nm">${esc(s.name)}</span>${s.live?'<span class="live">실시간</span>':''}<span class="em">${r&&r.emo?EMO_ICON[r.emo]||'':'·'}</span></div>
+        <div class="row2">${r&&r.emo?`<span>${esc(r.emo)} ${r.pre}→${r.aiPost??'?'}${r.post?'→'+r.post:''}</span><span>· ${esc(r.skill||'')}</span>`:'<span>입력 없음</span>'}</div>
+        <div class="row2"><span>${STATUS_LBL[s.status]}</span></div></button>`;
+    }).join('') + `</div>`;
+  }
+  $('#groups').innerHTML = gh;
+
+  // subskill bars
+  const skillIds = U.skills.map(s=>s[0]).concat(['기타']);
+  const sc = Object.fromEntries(skillIds.map(k=>[k,0]));
+  inputs.forEach(s=>{ if(s.rec.skill in sc) sc[s.rec.skill]++; });
+  const mx = Math.max(1,...Object.values(sc));
+  $('#skillBars').innerHTML = skillIds.map(k=>`<div class="bar"><span>${k}</span><div class="track"><div class="fill" style="width:${sc[k]/mx*100}%"></div></div><b>${sc[k]}</b></div>`).join('');
+  const avg = a=>a.length? (a.reduce((x,y)=>x+y,0)/a.length):0;
+  const pre=avg(inputs.map(s=>s.rec.pre).filter(Boolean)), mid=avg(inputs.map(s=>s.rec.aiPost).filter(Boolean)), post=avg(inputs.map(s=>s.rec.post).filter(Boolean));
+  $('#intBars').innerHTML = [['입력 전',pre,''],['AI 직후',mid,''],['복귀 시',post,'alt']].map(b=>
+    `<div class="bar" style="grid-template-columns:60px 1fr 36px"><span>${b[0]}</span><div class="track"><div class="fill ${b[2]}" style="width:${b[1]/5*100}%"></div></div><b>${b[1]?b[1].toFixed(1):'-'}</b></div>`).join('')
+    + `<p class="small muted" style="margin:6px 0 0">강도는 학생 자기보고이며 성적에 반영하지 않습니다.</p>`;
+
+  renderDetail(stus);
+}
+$('#filters').addEventListener('click', e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; filter=b.dataset.filter; renderTeacher(); });
+$('#groups').addEventListener('click', e=>{ const b=e.target.closest('[data-sid]'); if(!b) return; selStu=b.dataset.sid; renderTeacher(); });
+function closeDrawer(){ selStu=null; renderTeacher(); }
+$('#drawerClose').addEventListener('click', closeDrawer);
+$('#scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && selStu) closeDrawer(); });
+function setDrawer(open){ $('#drawer').classList.toggle('open',open); $('#scrim').classList.toggle('open',open); $('#drawer').setAttribute('aria-hidden', String(!open)); }
+
+function renderDetail(stus){
+  const s = stus.find(x=>x.id===selStu);
+  setDrawer(!!s);
+  if(!s){ $('#detail').innerHTML=''; return; }
+  const r=s.rec, c=currentLesson(), L=lessonObj(c.u,c.n);
+  if(!r || !r.emo){
+    $('#detail').innerHTML = `<h2>${esc(s.name)}</h2><span class="pill">${s.group}모둠 · ${esc(s.type)}</span>
+      <div class="empty"><div class="ico">🍃</div>이번 차시에는 입력하지 않았어요.<br><span class="small">입력은 선택이에요. 탐구 기록과 참여 모습을 직접 확인해 주세요.</span></div>`; return;
+  }
+  const R = REASON[r.reason]||REASON.diff;
+  const high = r.aiPost>=4 || r.help==='tch' || r.wantTeacher || r.repeat>=2;
+  const steps = [
+    ['감정·강도 입력', `${EMO_ICON[r.emo]||''} ${r.emo} · 불편 ${r.pre}점`, r.step>=1],
+    ['막힌 단계·원인', `${r.skill} · ${R.t}${r.repeat>=2?` · 같은 하위기능 ${r.repeat}회째`:''}`, r.step>=2],
+    ['AI 1차 지원', `${HELP_T[r.help]||'-'} 선택${r.help==='hint'&&L.q?` · “${L.q}”`:''} → 지원 직후 ${r.aiPost??'-'}점`, r.step>=3],
+    ['교사 판단', `${s.t.visited?'모둠 방문 완료':(high?'개입 필요':'대시보드 관찰')}${r.rest?' · 휴식 선택':''}${r.note?` · “${r.note}”`:''}`, r.step>=4],
+    ['상태 재확인·복귀', r.post?`${r.post}점 · 첫 행동: ${r.next}`:'진행 중', r.step>=5 && r.post]
+  ];
+  $('#detail').innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(s.name)}</h2>${s.live?'<span class="pill o">학습자 탭 실시간 기록</span>':''}</div>
+    <div class="lesson-meta"><span class="pill">${s.group}모둠</span><span class="pill">${esc(s.type)}</span><span class="pill ${s.status==='need'?'r':(s.status==='ok'?'t':'g')}">${STATUS_LBL[s.status]}</span></div>
+    <ul class="tl">${steps.map((st,i)=>`<li class="${st[2]?'':'off'}"><span class="dot">${i+1}</span><b>${st[0]}</b><span>${esc(st[1])}</span></li>`).join('')}</ul>
+    <div class="action-box">
+      <h5>권장 조치</h5><p>${esc(high?HIGH_ACT.act+' '+R.act:R.act)}</p>
+      <h5>지원 종료를 확인할 행동</h5><p style="margin:0">${esc(R.end)}</p>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn sm" data-tact="visited" ${s.t.visited?'disabled':''}>${s.t.visited?'방문 완료됨':'모둠 방문 완료'}</button>
+      <button class="btn sm olive" data-tact="confirmed" ${s.t.confirmed?'disabled':''}>${s.t.confirmed?'복귀 확인됨':'탐구 복귀 확인'}</button>
+      ${(s.t.visited||s.t.confirmed)?'<button class="btn sm ghost" data-tact="undo">되돌리기</button>':''}
+    </div>`;
+}
+$('#detail').addEventListener('click', e=>{
+  const b=e.target.closest('[data-tact]'); if(!b||!selStu) return;
+  const key=lessonKey(currentLesson());
+  if(b.dataset.tact==='undo') setTState(key, selStu, {visited:false, confirmed:false});
+  else setTState(key, selStu, {[b.dataset.tact]:true});
+  renderTeacher();
+  toast(b.dataset.tact==='visited'?'방문 기록을 남겼어요.':(b.dataset.tact==='confirmed'?'탐구 복귀를 확인했어요.':'되돌렸어요.'));
+});
+
+/* keep teacher view in sync when the student tab is used in another window */
+window.addEventListener('storage', e=>{
+  if(!session) return;
+  if(e.key===K.recs || e.key===K.lesson || e.key===K.tstate){ if(activeTab==='teacher') renderTeacher(); else renderStudent(); }
+  if(e.key===K.session && !e.newValue && !(SS && store.get(K.session,SS))){ session=null; showLogin(); }
+});
+
+/* ================= boot ================= */
+session = loadSession();
+if(session && session.id){ startApp(false); } else { showLogin(); }
+</script>
+</body>
+</html>
