@@ -242,6 +242,10 @@ textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px
 .criteria li{margin-bottom:4px}
 .locked{text-align:center;padding:50px 20px}
 .locked .big{font-size:52px}
+.sync{font-size:13px;margin:0 0 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sync .dot{width:10px;height:10px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 4px #EEF0CF}
+.sync.off .dot{background:var(--red);box-shadow:0 0 0 4px #F9DED3}
+.sync.off{background:#FDEBD0;border:1.5px solid #F1C98C;border-radius:12px;padding:10px 12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .skill-list{list-style:none;padding:0;margin:8px 0 0}
@@ -320,6 +324,8 @@ textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px
         <label class="field"><span>비밀번호</span><input id="loginPw" name="password" type="password" placeholder="프로토타입: 아무 값이나 입력" autocomplete="current-password"></label>
         <label class="field"><span>학급</span>
           <select id="loginClass"><option>6학년 2반</option><option>6학년 1반</option><option>6학년 3반</option></select></label>
+        <label class="field" id="groupField"><span>모둠</span>
+          <select id="loginGroup"><option value="1">1모둠</option><option value="2">2모둠</option><option value="3">3모둠</option><option value="4">4모둠</option><option value="5">5모둠</option></select></label>
         <div class="checks">
           <label><input type="checkbox" id="saveId" checked> 아이디 저장</label>
           <label><input type="checkbox" id="keepLogin" checked> 로그인 상태 유지</label>
@@ -378,6 +384,7 @@ textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px
         <div class="card">
           <h3>나의 기록</h3>
           <p class="small muted" style="margin:2px 0 6px">내 기록은 친구에게 보이지 않아요. 선생님만 도움이 필요한지 확인할 때 봐요.</p>
+          <div id="syncS" class="sync"></div>
           <ul class="hist" id="histList"></ul>
         </div>
         <div class="card" style="background:#F6F8E6">
@@ -410,12 +417,13 @@ textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px
             <div class="lesson-topic" id="tTopic" style="font-size:26px"></div>
             <div class="lesson-meta" id="tMeta"></div>
           </div>
-          <button class="btn sm ghost" id="resetDemo" type="button" title="이 차시의 시연용 상태를 처음으로 되돌립니다">시연 데이터 초기화</button>
+          <button class="btn sm ghost" id="resetDemo" type="button" title="이 차시에 학생들이 입력한 기록을 모두 지웁니다">이 차시 기록 지우기</button>
         </div>
         <div class="timebar" id="tTimebar"></div>
         <p class="small muted" style="margin:8px 0 0" id="tQuestion"></p>
       </div>
 
+      <div id="syncT" class="sync"></div>
       <div class="grid g-4" id="kpis"></div>
 
       <div class="card" style="margin-top:18px">
@@ -427,10 +435,9 @@ textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:10px
         <div class="groups" id="groups"></div>
         <div class="legend">
           <span><i style="background:var(--red)"></i>개입 필요</span>
-          <span><i style="background:var(--yellow)"></i>AI 1차 지원 중</span>
+          <span><i style="background:var(--yellow)"></i>사이클 진행 중</span>
           <span><i style="background:var(--olive)"></i>탐구 복귀</span>
           <span><i style="background:var(--teal-d)"></i>복귀 확인 완료</span>
-          <span><i style="background:var(--gray)"></i>미입력(입력은 선택)</span>
         </div>
       </div>
 
@@ -606,7 +613,7 @@ function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('sh
 function fmtTime(ts){ const d=new Date(ts); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`; }
 function mulberry(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 function lessonObj(u,n){ const L=UNITS[u].lessons[n-1]; return {week:L[0],n:L[1],topic:L[2],skill:L[3],strat:L[4],focus:L[5],q:L[6],reason:L[7]}; }
-function currentLesson(){ const c=store.get(K.lesson)||{u:2,n:6}; return (UNITS[c.u] && c.n>=1 && c.n<=12)? c : {u:2,n:6}; }
+function currentLesson(){ const c=(net.ok && net.lesson) || store.get(K.lesson) || {u:2,n:6}; return (UNITS[c.u] && c.n>=1 && c.n<=12)? c : {u:2,n:6}; }
 function lessonKey(c){ return c.u+'-'+c.n; }
 function timebarHTML(isEval){
   const parts = isEval
@@ -633,6 +640,7 @@ function setLoginRole(r){
   $$('.role-btn').forEach(b=>b.setAttribute('aria-pressed', b.dataset.role===r));
   $('#idLabel').textContent = r==='student' ? '이름 (학생 아이디)' : '이름 (교사 아이디)';
   $('#loginId').placeholder = r==='student' ? '예: 김하린' : '예: 담임 선생님';
+  $('#groupField').classList.toggle('hidden', r!=='student');
 }
 function showLogin(){
   $('#appView').classList.add('hidden'); $('#loginView').classList.remove('hidden');
@@ -645,34 +653,35 @@ function showLogin(){
     $('#recentMeta').textContent = `${last.role==='teacher'?'교수자':'학습자'} · ${last.cls||''} · 최근 로그인 ${last.at?fmtTime(last.at):''}`;
     $('#loginId').value = last.id; setLoginRole(last.role||'student');
     if(last.cls) $('#loginClass').value = last.cls;
+    if(last.group) $('#loginGroup').value = String(last.group);
   } else { $('#recentBox').classList.add('hidden'); setLoginRole('student'); }
   $('#loginPw').value='';
 }
-function doLogin(id, role, cls, keep, saveId){
+function doLogin(id, role, cls, keep, saveId, group){
   const prev = store.get(K.lastId);
-  session = {id, role, cls, keep, at:Date.now(), prevAt: prev && prev.id===id ? prev.at : null};
+  session = {id, role, cls, keep, group: role==='student' ? (+group||0) : 0, at:Date.now(), prevAt: prev && prev.id===id ? prev.at : null};
   saveSession(session, keep);
-  if(saveId) store.set(K.lastId, {id, role, cls, at:session.at}); else store.del(K.lastId);
+  if(saveId) store.set(K.lastId, {id, role, cls, group:session.group, at:session.at}); else store.del(K.lastId);
   startApp(true);
 }
 $$('.role-btn').forEach(b=>b.addEventListener('click',()=>setLoginRole(b.dataset.role)));
 function submitLogin(){
   const id = $('#loginId').value.trim();
   if(!id){ $('#loginId').focus(); return; }
-  doLogin(id, loginRole, $('#loginClass').value, $('#keepLogin').checked, $('#saveId').checked);
+  doLogin(id, loginRole, $('#loginClass').value, $('#keepLogin').checked, $('#saveId').checked, $('#loginGroup').value);
 }
 $('#loginBtn').addEventListener('click', submitLogin);
 ['#loginId','#loginPw'].forEach(sel=>$(sel).addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); submitLogin(); } }));
 $('#recentGo').addEventListener('click', ()=>{
   const last = store.get(K.lastId); if(!last) return;
-  doLogin(last.id, last.role||'student', last.cls||'6학년 2반', $('#keepLogin').checked, true);
+  doLogin(last.id, last.role||'student', last.cls||'6학년 2반', $('#keepLogin').checked, true, last.group||1);
 });
 $('#logoutBtn').addEventListener('click', ()=>{
-  store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
+  stopSync(); store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
   selStu=null; setDrawer(false); showLogin(); toast('로그아웃했어요. 아이디는 다음 로그인을 위해 기억해 둘게요.');
 });
 $('#switchTeacher').addEventListener('click', ()=>{
-  store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
+  stopSync(); store.del(K.session); if(SS) store.del(K.session, SS); memSession.v=null; session=null;
   showLogin(); setLoginRole('teacher'); $('#loginId').value=''; $('#loginId').focus();
 });
 
@@ -686,9 +695,10 @@ function startApp(fresh){
   $('#userName').textContent = session.id + (isT?'':'');
   const since = session.prevAt ? ` · 지난 접속 ${fmtTime(session.prevAt)}` : '';
   $('#userMeta').textContent = `${isT?'교수자':'학습자'} · ${session.keep?'로그인 유지 중':'이 창에서만 로그인'}${since}`;
-  $('#clsLabel').textContent = session.cls || '6학년 2반';
+  $('#clsLabel').textContent = (session.cls || '6학년 2반') + (session.role==='student' && session.group ? ` · ${session.group}모둠` : '');
   $('#tabTeacher').innerHTML = '🌻 교수자' + (isT?'':'<span class="lock">🔒</span>');
   setTab(isT ? 'teacher' : 'student');
+  startSync();
   if(fresh) toast(`${session.id}${isT?' 선생님':''}, 반가워요! ${session.keep?'다음에 열어도 로그인이 유지돼요.':''}`);
 }
 function setTab(t){
@@ -702,7 +712,7 @@ $$('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 
 /* ================= STUDENT ================= */
 let wiz = null; // in-progress cycle
-function newWiz(){ const c=currentLesson(); return {step:1, u:c.u, n:c.n, emo:null, pre:null, conf:null, skipped:false, skill:null, reason:null, help:null, aiPost:null, wantTeacher:false, rest:false, post:null, next:null, note:''}; }
+function newWiz(){ const c=currentLesson(); return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,7), startedAt:Date.now(), step:1, u:c.u, n:c.n, emo:null, pre:null, conf:null, skipped:false, skill:null, reason:null, help:null, aiPost:null, wantTeacher:false, rest:false, post:null, next:null, note:''}; }
 
 function renderStudent(){
   const c = currentLesson(), U = UNITS[c.u], L = lessonObj(c.u,c.n);
@@ -719,7 +729,7 @@ function renderStudent(){
   $('#sGoal').textContent = U.goalText;
   $('#sSkillList').innerHTML = U.skills.map(s=>`<li><span class="id">${s[0]}</span><span>${esc(s[1])}</span></li>`).join('');
   if(!wiz || wiz.u!==c.u || wiz.n!==c.n) wiz = newWiz();
-  renderJourney(); renderWizard(); renderHistory(); renderStrat();
+  renderJourney(); renderWizard(); renderHistory(); renderStrat(); renderSync();
 }
 function renderJourney(){
   $('#journey').innerHTML = STEP_INFO.map((s,i)=>{
@@ -817,7 +827,7 @@ $('#wizBody').addEventListener('click', e=>{
   else if(b.dataset.help){ w.help=b.dataset.help; if(w.help==='tch'){ w.wantTeacher=true; } saveLive(); }
   else if(b.dataset.toggle){ w[b.dataset.toggle]=!w[b.dataset.toggle]; if(b.dataset.toggle==='wantTeacher'&&w.wantTeacher) toast('선생님께 도움 요청을 보냈어요.'); saveLive(); }
   else if(b.dataset.next){ w.next=b.dataset.next; }
-  else if(b.dataset.act==='next'){ if(w.step===4){ w.note=($('#noteBox')||{}).value||''; } w.step++; if(w.step===2||w.step===3) saveLive(); }
+  else if(b.dataset.act==='next'){ if(w.step===4){ w.note=($('#noteBox')||{}).value||''; } w.step++; saveLive(); }
   else if(b.dataset.act==='back'){ if(w.step===4){ w.note=($('#noteBox')||{}).value||''; } w.step=Math.max(1,w.step-1); }
   else if(b.dataset.act==='skip'){ w.skipped=true; w.step=6; finishCycle(true); }
   else if(b.dataset.act==='finish'){ finishCycle(false); w.step=6; }
@@ -826,28 +836,56 @@ $('#wizBody').addEventListener('click', e=>{
 });
 $('#wizBody').addEventListener('input', e=>{ if(e.target.id==='noteBox') wiz.note=e.target.value; });
 
-function allRecs(){ return store.get(K.recs)||[]; }
+/* ================= shared store: Vercel API (/api/records) → falls back to this browser only ================= */
+const API = '/api/records';
+const net = { ok:false, tried:false, last:0, recs:[], tstate:{}, lesson:null, timer:null };
+function clsKey(){ return (session && session.cls) || '6학년 2반'; }
+async function pull(){
+  try{
+    const r = await fetch(`${API}?cls=${encodeURIComponent(clsKey())}`, {cache:'no-store'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const d = await r.json();
+    net.ok = true; net.recs = Array.isArray(d.records)?d.records:[]; net.tstate = d.tstate||{}; net.lesson = d.lesson||null; net.last = Date.now();
+  }catch(e){ net.ok = false; }
+  net.tried = true;
+}
+function push(body){
+  if(!net.ok) return;
+  fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(Object.assign({cls:clsKey()}, body))}).catch(()=>{});
+}
+function localRecs(){ return (store.get(K.recs)||[]).filter(r=>(r.cls||'6학년 2반')===clsKey()); }
+function allRecs(){ return net.ok ? net.recs : localRecs(); }
+function upsertRec(rec){
+  rec.cls = clsKey(); rec.updatedAt = Date.now();
+  const L = (store.get(K.recs)||[]).filter(r=>r.id!==rec.id); L.push(rec); store.set(K.recs, L.slice(-300));
+  if(net.ok){ net.recs = net.recs.filter(r=>r.id!==rec.id).concat([rec]); push({type:'record', rec}); }
+}
+function removeRec(id){
+  store.set(K.recs, (store.get(K.recs)||[]).filter(r=>r.id!==id));
+  if(net.ok){ net.recs = net.recs.filter(r=>r.id!==id); push({type:'delete', id}); }
+}
+function recFromWiz(extra){
+  return Object.assign({}, wiz, {user:session.id, group:session.group||0, at:wiz.startedAt||Date.now()}, extra);
+}
 function saveLive(){
-  // share in-progress state with the teacher dashboard (same browser)
-  if(!session) return;
-  const recs = allRecs().filter(r=>!(r.live && r.user===session.id));
-  recs.push(Object.assign({}, wiz, {live:true, user:session.id, at:Date.now()}));
-  store.set(K.recs, recs.slice(-200));
+  // in-progress cycle: the teacher dashboard sees it while the student is still working
+  if(!session || !wiz.emo) return;
+  upsertRec(recFromWiz({done:false}));
 }
 function finishCycle(skipped){
-  const recs = allRecs().filter(r=>!(r.live && r.user===session.id));
-  recs.push(Object.assign({}, wiz, {live:false, done:true, skipped, user:session.id, at:Date.now()}));
-  store.set(K.recs, recs.slice(-200));
+  if(skipped){ removeRec(wiz.id); toast('건너뛰었어요. 기록은 남기지 않았어요.'); return; }
+  upsertRec(recFromWiz({done:true, step:5}));
   renderHistory();
-  toast(skipped?'건너뛰었어요. 기록은 남기지 않았어요.':'기록을 저장했어요. 선생님 대시보드에 반영돼요.');
+  toast(net.ok ? '기록을 저장했어요. 선생님 대시보드에 바로 보여요.' : '기록을 저장했어요. (공유 저장소에 연결되지 않아 이 브라우저에만 저장됐어요)');
 }
 function renderHistory(){
-  const mine = allRecs().filter(r=>r.user===(session&&session.id) && r.done && !r.skipped).reverse();
+  const mine = allRecs().filter(r=>r.user===(session&&session.id) && r.done).sort((a,b)=>(b.updatedAt||b.at)-(a.updatedAt||a.at));
   if(!mine.length){ $('#histList').innerHTML = `<li><span class="muted small">아직 기록이 없어요. 왼쪽에서 첫 마음을 입력해 보세요.</span></li>`; return; }
   $('#histList').innerHTML = mine.slice(0,6).map(r=>`<li><span class="emo-i">${EMO_ICON[r.emo]||'🙂'}</span>
-    <div class="t"><b>${r.u}단원 ${r.n}차시 · ${esc(r.emo)} · ${esc(r.skill)}</b><span>${esc(REASON[r.reason]?REASON[r.reason].t:'')} · ${esc(HELP_T[r.help]||'')} · ${fmtTime(r.at)}</span></div>
+    <div class="t"><b>${r.u}단원 ${r.n}차시 · ${esc(r.emo)} · ${esc(r.skill)}</b><span>${esc(REASON[r.reason]?REASON[r.reason].t:'')} · ${esc(HELP_T[r.help]||'')} · ${fmtTime(r.updatedAt||r.at)}</span></div>
     <span class="arrow">${r.pre}<span style="color:var(--orange)">→</span>${r.post}</span></li>`).join('');
 }
+
 function renderStrat(){
   const c=currentLesson(), U=UNITS[c.u];
   const cols=[['#F4DC72','#E5A54B','-1.2deg'],['#A3CBCD','#6FA4A8','1deg'],['#A8AE45','#848A2C','-0.6deg'],['#E5A54B','#C9862C','0.8deg'],['#F4DC72','#A8AE45','-1deg']];
@@ -857,75 +895,32 @@ function renderStrat(){
 }
 
 /* ================= TEACHER ================= */
-let selStu = null, filter = 'all';
-function tState(key){ const all=store.get(K.tstate)||{}; return all[key]||{}; }
-function setTState(key, sid, patch){ const all=store.get(K.tstate)||{}; all[key]=all[key]||{}; all[key][sid]=Object.assign({}, all[key][sid]||{}, patch); store.set(K.tstate, all); }
-
-function reasonIdFromText(t){
-  if(/제작|기타|조작|현미경|자르기/.test(t)) return 'etc';
-  if(/친구|다른 모둠|순서|의견|발표/.test(t)) return 'peer';
-  if(/잘못|자기 탓|고장/.test(t)) return 'wrong';
-  if(/관찰인지|추측|사실|해석|잰 것|색 이름|수치/.test(t)) return 'sep';
-  if(/비교|조건|원인|요인/.test(t)) return 'cmp';
-  if(/계획|고칠/.test(t)) return 'plan';
-  if(/또|재관찰|재실험|가설/.test(t)) return 'again';
-  return 'diff';
+let selStu = null, filter = 'all', clearArmed = false;
+function tState(key){ const all = net.ok ? net.tstate : (store.get(K.tstate)||{}); return all[key]||{}; }
+function setTState(key, user, patch){
+  const all=store.get(K.tstate)||{}; all[key]=all[key]||{}; all[key][user]=Object.assign({}, all[key][user]||{}, patch); store.set(K.tstate, all);
+  if(net.ok){ net.tstate[key]=net.tstate[key]||{}; net.tstate[key][user]=Object.assign({}, net.tstate[key][user]||{}, patch); push({type:'tstate', key, user, value:net.tstate[key][user]}); }
 }
-function skillFromText(u,t){ const m=t.match(new RegExp(u+'\\.[1-5]')); return m?m[0]:null; }
+function setLesson(c){
+  store.set(K.lesson, c);
+  if(net.ok){ net.lesson = c; push({type:'lesson', lesson:c}); }
+}
 
-/* simulated class: 20 students, 5 groups of 4 (PBL4 이질 모둠). 1번은 페르소나 김하린 */
+/* only real student inputs: the latest cycle of each student for the selected lesson */
 function buildClass(c){
-  const U=UNITS[c.u], L=lessonObj(c.u,c.n), isEval=c.n===12;
-  const rnd = mulberry(c.u*1000+c.n*17+7);
-  const lessonSkills = (L.skill.match(new RegExp(c.u+'\\.[1-5]','g'))||U.skills.map(s=>s[0]));
-  const rangeM = L.skill.match(new RegExp(c.u+'\\.([1-5])~'+c.u+'\\.([1-5])'));
-  let pool = lessonSkills;
-  if(rangeM){ pool=[]; for(let i=+rangeM[1]; i<=+rangeM[2]; i++) pool.push(c.u+'.'+i); }
-  if(!pool.length) pool = ['기타'];
-  const featuredReason = reasonIdFromText(L.reason);
-  const featuredSkill = skillFromText(c.u,L.reason) || pool[pool.length-1];
-  const emos = ['당황','불안','좌절','긴장','혼란','부담','걱정','부끄러움'];
-  const stus=[];
-  for(let i=0;i<20;i++){
-    const id='s'+(i+1);
-    const name = i===0 ? '김하린' : `${String(i+1).padStart(2,'0')}번 학생`;
-    const type = i===0 ? '하린이 유형' : (i<=9 ? '하린이 유형' : (i<=17?'자기주도':'우수'));
-    let rec=null;
-    const r=rnd();
-    const inputP = type==='하린이 유형'?0.85:(type==='자기주도'?0.5:0.3);
-    if(i===0 || r<inputP){
-      const pre = Math.min(5, Math.max(2, Math.round(2 + rnd()*3 + (type==='하린이 유형'?0.4:-0.4))));
-      const drop = Math.floor(rnd()*3);
-      const aiPost = Math.max(1, pre - drop);
-      const stage = rnd();
-      const feat = i===0 || rnd()<0.45;
-      rec = {
-        emo: i===0 ? (emos[Math.floor(rnd()*3)]) : emos[Math.floor(rnd()*emos.length)],
-        pre: i===0 ? 4 : pre,
-        skill: feat ? featuredSkill : pool[Math.floor(rnd()*pool.length)],
-        reason: feat ? featuredReason : REASONS[Math.floor(rnd()*7)].id,
-        help: isEval ? (rnd()<0.8?'calm':'tch') : HELP[Math.floor(rnd()*HELP.length)].id,
-        aiPost: i===0 ? 4 : aiPost,
-        step: i===0 ? 4 : (stage<0.18?3:(stage<0.35?4:5)),
-        repeat: rnd()<0.12 ? 2 : 1,
-        post: null, next:null, note:''
-      };
-      if(rec.step>=5){ rec.post = Math.max(1, rec.aiPost - Math.floor(rnd()*2)); rec.next = NEXT_ACTIONS[Math.floor(rnd()*5)]; rec.done=true; rec.step=5; }
-      if(rec.help==='tch') rec.wantTeacher=true;
-    }
-    stus.push({id, name, group:Math.floor(i/4)+1, type, rec, live:false});
-  }
-  // real records from the student tab (same browser) replace seat 1
-  const live = allRecs().filter(r=>r.u===c.u && r.n===c.n && !r.skipped).sort((a,b)=>b.at-a.at)[0];
-  if(live){
-    stus[0].name = live.user; stus[0].live=true;
-    stus[0].rec = {emo:live.emo, pre:live.pre, skill:live.skill, reason:live.reason, help:live.help, aiPost:live.aiPost,
-      step: live.done?5:live.step, post:live.post, next:live.next, note:live.note, wantTeacher:live.wantTeacher, rest:live.rest, done:live.done,
-      repeat: allRecs().filter(r=>r.user===live.user && r.done && r.skill===live.skill && r.u===c.u).length, at:live.at};
-  }
+  const recs = allRecs();
+  const byUser = {};
+  recs.filter(r=>r.u===c.u && r.n===c.n && r.emo && r.user).forEach(r=>{
+    const cur = byUser[r.user];
+    if(!cur || (r.updatedAt||r.at) > (cur.updatedAt||cur.at)) byUser[r.user] = r;
+  });
   const ts = tState(lessonKey(c));
-  stus.forEach(s=>{ s.t = ts[s.id]||{}; s.status = statusOf(s); });
-  return stus;
+  return Object.values(byUser).map(r=>{
+    const repeat = recs.filter(x=>x.user===r.user && x.done && x.u===c.u && x.skill===r.skill).length;
+    const s = {id:r.user, name:r.user, group:+r.group||0, rec:Object.assign({}, r, {step:r.done?5:r.step, repeat}), live:!r.done, t:ts[r.user]||{}};
+    s.status = statusOf(s);
+    return s;
+  }).sort((a,b)=>a.group-b.group || a.name.localeCompare(b.name,'ko'));
 }
 function statusOf(s){
   const r=s.rec; if(!r || !r.emo) return 'none';
@@ -936,17 +931,24 @@ function statusOf(s){
   if(s.t.visited) return 'back';
   return 'ai';
 }
-const STATUS_LBL = {need:'개입 필요', ai:'AI 지원 중', back:'탐구 복귀', ok:'복귀 확인', none:'미입력'};
+const STATUS_LBL = {need:'개입 필요', ai:'사이클 진행 중', back:'탐구 복귀', ok:'복귀 확인'};
+function ago(ts){ const s=Math.max(0,Math.round((Date.now()-ts)/1000)); return s<60?`${s}초 전`:(s<3600?`${Math.floor(s/60)}분 전`:fmtTime(ts)); }
 
 function fillLessonSelects(){
   const c=currentLesson();
   $('#tUnit').innerHTML = Object.entries(UNITS).map(([k,U])=>`<option value="${k}" ${+k===c.u?'selected':''}>${k}단원 ${U.name}</option>`).join('');
   $('#tLesson').innerHTML = UNITS[c.u].lessons.map(L=>`<option value="${L[1]}" ${L[1]===c.n?'selected':''}>${L[0]} ${L[1]}차시</option>`).join('');
 }
-$('#tUnit').addEventListener('change', e=>{ store.set(K.lesson,{u:+e.target.value, n:6}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
-$('#tLesson').addEventListener('change', e=>{ const c=currentLesson(); store.set(K.lesson,{u:c.u, n:+e.target.value}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
+$('#tUnit').addEventListener('change', e=>{ setLesson({u:+e.target.value, n:1}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
+$('#tLesson').addEventListener('change', e=>{ const c=currentLesson(); setLesson({u:c.u, n:+e.target.value}); selStu=null; renderTeacher(); toast('학생 화면의 오늘 수업도 함께 바뀌었어요.'); });
 $('#resetDemo').addEventListener('click', ()=>{
-  const c=currentLesson(); const all=store.get(K.tstate)||{}; delete all[lessonKey(c)]; store.set(K.tstate, all); renderTeacher(); toast('이 차시의 교사 확인 상태를 초기화했어요.');
+  if(!clearArmed){ clearArmed=true; $('#resetDemo').textContent='한 번 더 누르면 지워져요'; setTimeout(()=>{ clearArmed=false; const b=$('#resetDemo'); if(b) b.textContent='이 차시 기록 지우기'; }, 3000); return; }
+  clearArmed=false; $('#resetDemo').textContent='이 차시 기록 지우기';
+  const c=currentLesson(), key=lessonKey(c);
+  store.set(K.recs, (store.get(K.recs)||[]).filter(r=>!(r.u===c.u && r.n===c.n && (r.cls||'6학년 2반')===clsKey())));
+  const all=store.get(K.tstate)||{}; delete all[key]; store.set(K.tstate, all);
+  if(net.ok){ net.recs = net.recs.filter(r=>!(r.u===c.u && r.n===c.n)); delete net.tstate[key]; push({type:'clear', lessonKey:key}); }
+  selStu=null; renderTeacher(); toast('이 차시의 학생 기록을 지웠어요.');
 });
 
 function renderTeacher(){
@@ -968,26 +970,31 @@ function renderTeacher(){
   const inputs = stus.filter(s=>s.status!=='none');
   const tchReq = stus.filter(s=>s.rec && (s.rec.help==='tch'||s.rec.wantTeacher)).length;
   $('#kpis').innerHTML = [
-    ['오늘 입력한 학생', `${inputs.length}<span style="font-size:22px">/20</span>`, '입력은 선택 사항', 'var(--olive)'],
+    ['입력한 학생', `${inputs.length}<span style="font-size:22px">명</span>`, '학습자가 직접 입력한 기록만 표시', 'var(--olive)'],
     ['개입 필요', cnt('need'), 'AI 지원 후 4점 이상 · 요청 · 반복 막힘', 'var(--red)'],
     ['교사 도움 요청', tchReq, '③·④단계에서 직접 요청', 'var(--orange)'],
     ['탐구 복귀', cnt('back')+cnt('ok'), `복귀 확인 완료 ${cnt('ok')}명`, 'var(--teal-d)']
   ].map(k=>`<div class="kpi" style="--c:${k[3]}"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
 
-  const F=[['all','전체'],['need','개입 필요'],['ai','AI 지원 중'],['back','탐구 복귀'],['ok','복귀 확인'],['none','미입력']];
-  $('#filters').innerHTML = F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" ${pressed(f[0],filter)}>${f[1]} ${f[0]==='all'?20:cnt(f[0])}</button>`).join('');
+  const F=[['all','전체'],['need','개입 필요'],['ai','사이클 진행 중'],['back','탐구 복귀'],['ok','복귀 확인']];
+  $('#filters').innerHTML = F.map(f=>`<button type="button" class="chip" data-filter="${f[0]}" ${pressed(f[0],filter)}>${f[1]} ${f[0]==='all'?stus.length:cnt(f[0])}</button>`).join('');
 
   let gh='';
-  for(let g=1; g<=5; g++){
-    const mem = stus.filter(s=>s.group===g);
-    gh += `<div class="group"><h4>${g}모둠</h4>` + mem.map(s=>{
-      const r=s.rec, hide = filter!=='all' && s.status!==filter;
-      return `<button type="button" class="stu s-${s.status} ${selStu===s.id?'sel':''}" data-sid="${s.id}" style="${hide?'opacity:.25':''}">
-        <div class="row1"><span class="nm">${esc(s.name)}</span>${s.live?'<span class="live">실시간</span>':''}<span class="em">${r&&r.emo?EMO_ICON[r.emo]||'':'·'}</span></div>
-        <div class="row2">${r&&r.emo?`<span>${esc(r.emo)} ${r.pre}→${r.aiPost??'?'}${r.post?'→'+r.post:''}</span><span>· ${esc(r.skill||'')}</span>`:'<span>입력 없음</span>'}</div>
-        <div class="row2"><span>${STATUS_LBL[s.status]}</span></div></button>`;
-    }).join('') + `</div>`;
+  const groupIds = [...new Set(stus.map(s=>s.group))].sort((a,b)=>(a||99)-(b||99));
+  if(!stus.length){
+    gh = `<div class="empty" style="grid-column:1/-1"><div class="ico">🌱</div><b>아직 이 차시에 입력한 학생이 없어요.</b><br>
+      <span class="small">학습자가 ${esc(clsKey())}, ${c.u}단원 ${c.n}차시에서 디벗에 감정을 입력하면 여기에 바로 나타나요.</span></div>`;
   }
+  groupIds.forEach(g=>{
+    const mem = stus.filter(s=>s.group===g);
+    gh += `<div class="group"><h4>${g?g+'모둠':'모둠 미지정'}</h4>` + mem.map(s=>{
+      const r=s.rec, hide = filter!=='all' && s.status!==filter;
+      return `<button type="button" class="stu s-${s.status} ${selStu===s.id?'sel':''}" data-sid="${esc(s.id)}" style="${hide?'opacity:.25':''}">
+        <div class="row1"><span class="nm">${esc(s.name)}</span>${s.live?'<span class="live">진행 중</span>':''}<span class="em">${EMO_ICON[r.emo]||''}</span></div>
+        <div class="row2"><span>${esc(r.emo)} ${r.pre}→${r.aiPost??'?'}${r.post?'→'+r.post:''}</span><span>· ${esc(r.skill||'')}</span></div>
+        <div class="row2"><span>${STATUS_LBL[s.status]}</span><span>· ${ago(r.updatedAt||r.at)}</span></div></button>`;
+    }).join('') + `</div>`;
+  });
   $('#groups').innerHTML = gh;
 
   // subskill bars
@@ -1002,6 +1009,7 @@ function renderTeacher(){
     `<div class="bar" style="grid-template-columns:60px 1fr 36px"><span>${b[0]}</span><div class="track"><div class="fill ${b[2]}" style="width:${b[1]/5*100}%"></div></div><b>${b[1]?b[1].toFixed(1):'-'}</b></div>`).join('')
     + `<p class="small muted" style="margin:6px 0 0">강도는 학생 자기보고이며 성적에 반영하지 않습니다.</p>`;
 
+  renderSync();
   renderDetail(stus);
 }
 $('#filters').addEventListener('click', e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; filter=b.dataset.filter; renderTeacher(); });
@@ -1017,10 +1025,6 @@ function renderDetail(stus){
   setDrawer(!!s);
   if(!s){ $('#detail').innerHTML=''; return; }
   const r=s.rec, c=currentLesson(), L=lessonObj(c.u,c.n);
-  if(!r || !r.emo){
-    $('#detail').innerHTML = `<h2>${esc(s.name)}</h2><span class="pill">${s.group}모둠 · ${esc(s.type)}</span>
-      <div class="empty"><div class="ico">🍃</div>이번 차시에는 입력하지 않았어요.<br><span class="small">입력은 선택이에요. 탐구 기록과 참여 모습을 직접 확인해 주세요.</span></div>`; return;
-  }
   const R = REASON[r.reason]||REASON.diff;
   const high = r.aiPost>=4 || r.help==='tch' || r.wantTeacher || r.repeat>=2;
   const steps = [
@@ -1031,8 +1035,8 @@ function renderDetail(stus){
     ['상태 재확인·복귀', r.post?`${r.post}점 · 첫 행동: ${r.next}`:'진행 중', r.step>=5 && r.post]
   ];
   $('#detail').innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(s.name)}</h2>${s.live?'<span class="pill o">학습자 탭 실시간 기록</span>':''}</div>
-    <div class="lesson-meta"><span class="pill">${s.group}모둠</span><span class="pill">${esc(s.type)}</span><span class="pill ${s.status==='need'?'r':(s.status==='ok'?'t':'g')}">${STATUS_LBL[s.status]}</span></div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">${esc(s.name)}</h2>${s.live?'<span class="pill o">사이클 진행 중</span>':''}</div>
+    <div class="lesson-meta"><span class="pill">${s.group?s.group+'모둠':'모둠 미지정'}</span><span class="pill">${ago(r.updatedAt||r.at)} 갱신</span><span class="pill ${s.status==='need'?'r':(s.status==='ok'?'t':'g')}">${STATUS_LBL[s.status]}</span></div>
     <ul class="tl">${steps.map((st,i)=>`<li class="${st[2]?'':'off'}"><span class="dot">${i+1}</span><b>${st[0]}</b><span>${esc(st[1])}</span></li>`).join('')}</ul>
     <div class="action-box">
       <h5>권장 조치</h5><p>${esc(high?HIGH_ACT.act+' '+R.act:R.act)}</p>
@@ -1053,7 +1057,31 @@ $('#detail').addEventListener('click', e=>{
   toast(b.dataset.tact==='visited'?'방문 기록을 남겼어요.':(b.dataset.tact==='confirmed'?'탐구 복귀를 확인했어요.':'되돌렸어요.'));
 });
 
-/* keep teacher view in sync when the student tab is used in another window */
+/* ================= real-time sync: poll the shared store every 3 s ================= */
+function renderSync(){
+  const on = net.ok;
+  const t = on ? `<span class="dot"></span><b>실시간 연결됨</b><span class="muted">· 3초마다 학습자 입력을 불러와요 · 마지막 갱신 ${net.last?ago(net.last):'-'}</span>`
+               : `<span class="dot"></span><b>공유 저장소에 연결되지 않았어요.</b><span class="muted">지금은 같은 브라우저 안에서만 학습자 입력이 보여요.</span>`;
+  const s = on ? `<span class="dot"></span><span class="muted">선생님 화면과 연결됨</span>`
+               : `<span class="dot"></span><span class="muted">이 기기에만 저장 중 (공유 저장소 연결 안 됨)</span>`;
+  const T=$('#syncT'), S=$('#syncS');
+  if(T){ T.innerHTML=t; T.classList.toggle('off',!on); }
+  if(S){ S.innerHTML=s; S.classList.toggle('off',!on); }
+}
+function sigOf(){ return net.ok ? JSON.stringify([net.recs.map(r=>r.id+':'+r.updatedAt).join(), net.tstate, net.lesson]) : 'local'; }
+async function tick(){
+  if(!session) return;
+  const before = sigOf(), lessonBefore = lessonKey(currentLesson());
+  await pull();
+  if(!session) return;
+  if(activeTab==='teacher'){ if(sigOf()!==before) renderTeacher(); else renderSync(); }
+  else if(lessonKey(currentLesson())!==lessonBefore) renderStudent();
+  else { renderHistory(); renderSync(); }
+}
+function startSync(){ stopSync(); tick(); net.timer = setInterval(tick, 3000); }
+function stopSync(){ if(net.timer) clearInterval(net.timer); net.timer=null; }
+
+/* without the shared store, still sync two tabs of the same browser */
 window.addEventListener('storage', e=>{
   if(!session) return;
   if(e.key===K.recs || e.key===K.lesson || e.key===K.tstate){ if(activeTab==='teacher') renderTeacher(); else renderStudent(); }
