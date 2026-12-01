@@ -31,7 +31,8 @@ function pickMeta(m) {
     user: clean(m.user),
     group: +m.group || 0,
     unit: +m.unit || 0,
-    item: clean(m.item, 10),
+    item: clean(m.item, 40),
+    parts: Math.min(3, Math.max(1, +m.parts || 1)),
     transcript: clean(m.transcript, 3000),
     duration: Math.min(600, +m.duration || 0),
     mime: clean(m.mime, 60),
@@ -70,10 +71,14 @@ module.exports = async (req, res) => {
       const mk = metaKey(cls);
 
       if (b.type === 'submit' && b.meta && b.meta.id && b.audio) {
-        if (String(b.audio).length > MAX_AUDIO_B64) { res.status(413).json({ error: 'recording too long' }); return; }
+        // one recording (string) or one per question (array, e.g. first + follow-up question)
+        const parts = Array.isArray(b.audio) ? b.audio.slice(0, 3).map(String) : [String(b.audio)];
+        if (parts.join('').length > MAX_AUDIO_B64) { res.status(413).json({ error: 'recording too long' }); return; }
         const meta = pickMeta(b.meta);
+        meta.parts = parts.length;
+        const stored = parts.length > 1 ? { mime: meta.mime, parts } : { mime: meta.mime, data: parts[0] };
         await redis([
-          ['SET', audioKey(cls, meta.id), JSON.stringify({ mime: meta.mime, data: String(b.audio) }), 'EX', TTL],
+          ['SET', audioKey(cls, meta.id), JSON.stringify(stored), 'EX', TTL],
           ['HSET', mk, meta.id, JSON.stringify(meta)],
           ['EXPIRE', mk, TTL],
         ]);
@@ -84,6 +89,7 @@ module.exports = async (req, res) => {
         const g = b.grade || {};
         m.grade = {
           level: ['full', 'partial', 'remedial'].includes(g.level) ? g.level : null,
+          score: [1, 2, 3, 4].includes(+g.score) ? +g.score : null,
           checks: Array.isArray(g.checks) ? g.checks.slice(0, 10).map((x) => !!x) : [],
           comment: clean(g.comment, 600),
           redo: !!g.redo,

@@ -186,6 +186,17 @@ table.sub tr.sel td{background:var(--yellow-l)}
 .checks2 label.hit{border-color:var(--olive);background:#EEF0CF}
 textarea{width:100%;border:2px solid var(--line);background:#FFFCF6;color:var(--ink);border-radius:10px;padding:10px;min-height:70px;resize:vertical}
 .crit{width:100%;border-collapse:collapse;font-size:14px}
+.crit-unit{padding:12px 0;border-bottom:1.5px dashed var(--line)}
+.crit-unit:first-child{padding-top:0}
+.crit-unit h3{font-size:22px;color:var(--orange-d)}
+.crit-unit h3 small{font-family:var(--body);font-size:13px;color:var(--ink-2);font-weight:400;margin-left:6px}
+.crit-unit p{margin:4px 0;font-size:13.5px}
+.crit-unit .src{font-size:12px;color:var(--ink-2)}
+table.mat{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;margin-bottom:4px}
+table.mat th,table.mat td{padding:6px 10px;border-bottom:1.5px dashed var(--line);text-align:left;white-space:nowrap}
+table.mat thead th{background:var(--cream);color:var(--ink-2);font-size:12.5px}
+table.mat tbody th{color:var(--ink-2);font-weight:700}
+.lvbtn i.sc{font-family:var(--hand);font-weight:700;font-size:24px;color:var(--orange-d);min-width:40px}
 .crit td{padding:9px 6px;border-bottom:1.5px dashed var(--line);vertical-align:top}
 .crit tr:last-child td{border-bottom:none}
 .crit td:first-child{white-space:nowrap;width:1%;padding-right:16px}
@@ -238,7 +249,7 @@ textarea{width:100%;border:2px solid var(--line);background:#FFFCF6;color:var(--
       <label class="field" id="groupField"><span>모둠</span><select id="loginGroup"><option value="1">1모둠</option><option value="2">2모둠</option><option value="3">3모둠</option><option value="4">4모둠</option><option value="5">5모둠</option></select></label>
       <div class="checks"><label><input type="checkbox" id="saveId" checked> 아이디 저장</label><label><input type="checkbox" id="keepLogin" checked> 로그인 상태 유지</label></div>
       <button class="btn y block" type="button" id="loginBtn">시작하기</button>
-      <p class="foot-note">비밀번호는 저장하지 않아요. 로그인 정보는 이 브라우저에만 저장돼요.<br>교수설계 2조 · 초등 과학 6-1 · 1~4단원 언어정보</p>
+      <p class="foot-note">비밀번호는 저장하지 않아요. 로그인 정보는 이 브라우저에만 저장돼요.<br>교수설계 2조 · 초등 과학 6-1 · 1~4단원 12차시 Voice AI 평가</p>
     </div>
   </div>
 </section>
@@ -246,7 +257,7 @@ textarea{width:100%;border:2px solid var(--line);background:#FFFCF6;color:var(--
 <!-- ================= APP ================= -->
 <div class="app hidden" id="appView">
   <header class="top">
-    <div class="logo">Voice AI 구술평가<span>언어정보</span></div>
+    <div class="logo">Voice AI 구술평가<span>1~4단원 12차시</span></div>
     <div class="who">
       <div class="av" id="uAv">하</div>
       <div><b id="uName">김하린</b><small id="uMeta">학습자</small></div>
@@ -260,7 +271,7 @@ textarea{width:100%;border:2px solid var(--line);background:#FFFCF6;color:var(--
 
   <!-- STUDENT -->
   <main id="paneS" role="tabpanel">
-    <div class="bar"><h2>언어정보 구술평가</h2><p>질문을 듣고 기본 개념의 뜻을 내 말로 설명해요.<br>말의 빠르기나 발음은 평가하지 않아요.</p></div>
+    <div class="bar"><h2>Voice AI 구술평가</h2><p>질문을 듣고 내 말로 설명해요.<br>발음이나 말의 빠르기는 평가하지 않아요.</p></div>
     <div class="steps" id="steps"></div>
 
     <div class="bar"><h2>01 단원 고르기</h2><p>선생님이 안내한 단원을 골라요.</p></div>
@@ -315,13 +326,8 @@ textarea{width:100%;border:2px solid var(--line);background:#FFFCF6;color:var(--
 
       <div class="bar"><h2>판정 기준</h2><p>Voice AI는 녹음·전사·잠정 판정만 해요.<br>최종 판정은 선생님이 해요.</p></div>
       <div class="panel">
-        <table class="crit">
-          <tr><td><span class="lv full">충분히 설명함</span></td><td>핵심 용어의 뜻을 모두 자기 말로 정확히 설명한다. 단원 달성 기준을 충족한다.</td></tr>
-          <tr><td><span class="lv partial">충분히 설명하지 못함</span></td><td>일부 용어만 바르게 설명하거나, 뜻을 말했지만 설명이 불완전하다.</td></tr>
-          <tr><td><span class="lv remedial">보충 필요</span></td><td>핵심 의미에 오류가 있거나 응답이 부족해 보충 지도가 필요하다.</td></tr>
-          <tr><td><span class="lv redo">재응답 요청</span></td><td>녹음이 잘 들리지 않거나 기기 오류가 있을 때, 학생에게 다시 녹음하도록 요청한다.</td></tr>
-        </table>
-        <p style="font-size:12.5px;margin:10px 0 0;opacity:.85">음성의 유창성·억양·말하기 속도나 감정은 판정하지 않습니다. 판정은 성적 산출 전 형성적 확인 자료로 씁니다.</p>
+        <div id="critBox"></div>
+        <p style="font-size:12.5px;margin:10px 0 0;color:var(--ink-2)">출처: 1~4단원 Micro 교수설계안 12차시 평가 설계. 음성의 유창성·억양·말하기 속도나 감정은 채점하지 않습니다. Voice AI는 녹음·전사·잠정 채점만 하고 최종 점수는 교사가 확정합니다. 4점 척도를 세 판정으로 보여 주는 방식(4·3점 충분히 설명함, 2점 충분히 설명하지 못함, 1점 보충 필요)은 이 플랫폼의 표시 방식입니다.</p>
       </div>
     </div>
   </main>
@@ -340,32 +346,55 @@ let SS; try{ SS=sessionStorage; }catch(e){ SS=null; }
 const K = { session:'vai.session', last:'vai.lastUser', local:'vai.localItems' };
 const mem = { session:null };
 
-/* ---------- assessment items: verbal information (x.1 [V]) of each unit ---------- */
+/* ---------- assessment items and criteria, taken from the 1~4단원 Micro 교수설계안 (12차시 Voice AI 평가) ---------- */
+// q: questions read by Voice AI in order (one recording each). rubric: score descriptors from the design doc.
 const UNITS = {
-  1:{ name:'산과 염기', goal:'Goal 1', skill:'1.1 지시약·산성·염기성의 기본 의미 진술',
-      q:'지시약, 산성 용액, 염기성 용액의 뜻을 각각 네 말로 설명해 줘.',
-      crit:'지시약·산성 용액·염기성 용액의 의미를 구분해 설명한다.',
-      src:'1단원 12차시 지필 문항 1을 구술용으로 옮김',
-      keys:[['지시약',['지시약']],['산성 용액',['산성']],['염기성 용액',['염기성']]] },
-  2:{ name:'물체의 운동', goal:'Goal 2', skill:'2.1 위치·거리·시간·속력의 기본 의미를 진술한다',
-      q:'위치, 이동 거리, 시간, 속력의 뜻을 각각 네 말로 설명해 줘. 속력은 어떻게 구하는지도 말해 줘.',
-      crit:'네 용어의 뜻과 속력을 구하는 방법을 진술한다(PO 2.1).',
-      src:'2단원 5차시 형성평가(네 용어의 뜻과 속력 구하는 방법)를 구술용으로 옮김',
-      keys:[['위치',['위치']],['이동 거리',['거리']],['시간',['시간']],['속력',['속력']],['속력 구하는 방법',['나눈','나누','나눠','걸린 시간']]] },
-  3:{ name:'식물의 구조와 기능', goal:'Goal 3', skill:'3.1 세포·기관·증산 작용 등 기본 용어의 의미를 진술한다',
-      q:'식물의 세포, 뿌리, 줄기, 잎, 꽃이 하는 일은 각각 무엇일까? 증산 작용이란 어떤 현상인지 네 말로 설명해 줄래?',
+  1:{ name:'산과 염기', goal:'Goal 1', skill:'B. Voice AI 평가 · 관찰 결과로 친구의 주장 검토하기', tag:'Voice AI 평가 B (20%)',
+      intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
+      q:['투명한 용액 X와 Y를 검사했더니 둘 다 산성이었어요. 한 친구가 “그러면 투명한 용액은 모두 산성이야”라고 말했어요. 이 실험 결과만으로 친구의 말이 맞다고 할 수 있나요? 이유를 설명해 주세요.',
+         '이번 실험에서 확인한 사실과 아직 알 수 없는 것을 각각 말해 주세요.'],
+      qLabel:['첫 질문','공통 후속 질문'],
+      rubric:[[4,'X와 Y가 산성임을 확인했고, 두 용액만 검사했으므로 다른 투명한 용액까지 산성이라고 결론 내릴 수 없다고 설명한다.'],
+              [3,'X와 Y가 산성이라는 결과를 언급하고 친구의 결론을 받아들이기 어렵다고 판단하나, 그 이유를 충분히 설명하지 못한다.'],
+              [2,'X와 Y의 실험 결과 또는 친구의 주장에 대한 판단 중 하나만 적절하게 제시한다.'],
+              [1,'두 용액의 결과를 근거로 모든 투명한 용액이 산성이라고 결론 내린다.']],
+      crit:'첫 질문과 공통 후속 질문으로 친구의 주장이 관찰 자료로 확인할 수 있는 범위를 넘어서는지 판단하는 능력을 평가한다. 교사는 두 답변을 함께 보고 한 번 채점한다.',
+      example:'“X와 Y가 산성인 건 확인했어요. 두 용액만 검사했으니 다른 투명한 용액이 모두 산성인지는 알 수 없어요.” (4점 응답 예시)',
+      src:'1단원 Micro 설계안 6절 B. Voice AI 평가(20%)', keys:null },
+  2:{ name:'물체의 운동', goal:'Goal 2', skill:'문항 1 · 빠르기 비교 (2.1·2.2)', tag:'Voice AI 구술평가 문항 1',
+      intro:'안녕! 오늘은 태엽 자동차 두 모둠의 기록을 보고 네 생각을 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
+      material:{ head:['구분','1모둠','2모둠'], rows:[['출발 방법','손을 놓아 출발','손으로 밀어 출발'],['이동 거리','2m','3m'],['걸린 시간','2.0초','4.0초'],['초시계를 누른 순간','결승선을 통과할 때','자동차가 멈춘 뒤'],['기록지 색','노란색','파란색']],
+        read:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어. 1모둠은 손을 놓아 출발했고, 2미터를 2.0초 동안 갔어. 초시계는 결승선을 통과할 때 눌렀고 기록지는 노란색이야. 2모둠은 손으로 밀어 출발했고, 3미터를 4.0초 동안 갔어. 초시계는 자동차가 멈춘 뒤 눌렀고 기록지는 파란색이야.',
+        note:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어요.' },
+      q:['두 모둠은 이동 거리도 걸린 시간도 달라. 어느 모둠 자동차가 더 빠르게 기록됐는지, 어떻게 비교했는지 단위와 함께 말해 줘.'],
+      qLabel:['문항 1'],
+      rubric:null,
+      crit:'속력으로 바꾸어 같은 기준에서 비교하고 단위를 말한다(PO 2.2).',
+      example:'“1초 동안 간 거리로 바꿨어요. 1모둠은 1.0m/s, 2모둠은 0.75m/s라서 기록으로는 1모둠이 더 빨라요.” (기대 응답 예시)',
+      src:'2단원 Micro 설계안 6.1 Voice AI 질문지 문항 1', keys:null },
+  3:{ name:'식물의 구조와 기능', goal:'Goal 3', skill:'문항 1 · 3.1 기본 의미', tag:'언어정보 [V] · 문항 1',
+      intro:'안녕! 오늘은 네가 생각한 식물의 구조와 기능에 대해 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
+      q:['식물의 세포, 뿌리, 줄기, 잎, 꽃이 하는 일은 각각 무엇일까? 증산 작용이란 어떤 현상인지 네 말로 설명해 줄래?'],
+      qLabel:['문항 1'],
+      rubric:[[4,'세포, 뿌리, 줄기, 잎, 꽃, 증산 작용 의미 정확, 식물 예시까지 연결'],[3,'용어 5개 이상 정확히 진술 (달성 기준)'],[2,'일부 용어 의미만 바르게 진술'],[1,'핵심 용어 의미 오류']],
       crit:'세포, 뿌리(물 흡수), 줄기(물 이동), 잎(양분/증산), 꽃(수분/열매) 및 증산 작용의 의미를 정확히 진술한다.',
-      src:'3단원 12차시 Voice AI 문항 1',
+      src:'3단원 Micro 설계안 6.1 문항 1 · 7절 루브릭 3.1 기본 의미',
       keys:[['세포',['세포']],['뿌리',['뿌리']],['줄기',['줄기']],['잎',['잎']],['꽃',['꽃']],['증산 작용',['증산']]] },
-  4:{ name:'지구의 운동', goal:'Goal 4', skill:'4.1 자전·공전과 천체 위치 변화의 기본 의미를 진술한다',
-      q:'지구의 자전과 공전은 각각 어떤 움직임일까? 천체 위치가 변해 보인다는 것은 어떤 뜻일까?',
+  4:{ name:'지구의 운동', goal:'Goal 4', skill:'문항 1 · 4.1 기본 의미', tag:'언어정보 [V] · 문항 1',
+      intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
+      q:['지구의 자전과 공전은 각각 어떤 움직임일까? 천체 위치가 변해 보인다는 것은 어떤 뜻일까?'],
+      qLabel:['문항 1'],
+      rubric:[[4,'세 의미 정확, 예시까지 연결'],[3,'자전·공전 및 겉보기 위치 변화 의미 정확 (달성 기준)'],[2,'일부 의미만 정확'],[1,'핵심 의미 오류']],
       crit:'자전·공전의 의미를 각각 정확히 진술하고 천체의 겉보기 위치 변화 의미를 설명한다.',
-      src:'4단원 12차시 Voice AI 문항 1',
+      example:'교사용 기준: 자전은 지구가 자전축을 중심으로 하루에 한 바퀴 도는 운동, 공전은 태양 주위를 약 1년에 한 바퀴 도는 운동이다.',
+      src:'4단원 Micro 설계안 6.1 문항 1 · 7절 루브릭 4.1 기본 의미',
       keys:[['자전',['자전']],['공전',['공전']],['천체 위치 변화',['위치','움직이는 것처럼','겉보기','변해 보']]] }
 };
 const LV = { full:'충분히 설명함', partial:'충분히 설명하지 못함', remedial:'보충 필요' };
-const GREETING = '안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.';
+// how a 4-point rubric score is shown with the three labels (3점 = 달성 기준 in the 3·4단원 rubrics)
+const scoreLevel = s => s>=3?'full':(s===2?'partial':(s===1?'remedial':null));
 const MAX_SEC = 120;
+const MAX_B64 = 880*1024; // matches the server cap in api/voice.js
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -438,8 +467,9 @@ async function post(body){
 }
 async function getAudio(id){
   if(net.ok){ const r=await fetch(`${API}?cls=${encodeURIComponent(cls())}&audio=${encodeURIComponent(id)}`,{cache:'no-store'}); if(!r.ok) throw new Error('녹음을 불러오지 못했어요'); return r.json(); }
-  const x=(store.get(K.local)||[]).find(x=>x.meta.id===id); if(!x) throw new Error('이 브라우저에 녹음이 없어요'); return {mime:x.meta.mime,data:x.audio};
+  const x=(store.get(K.local)||[]).find(x=>x.meta.id===id); if(!x) throw new Error('이 브라우저에 녹음이 없어요'); return Array.isArray(x.audio)?{mime:x.meta.mime,parts:x.audio}:{mime:x.meta.mime,data:x.audio};
 }
+function audioUrls(a){ return (a.parts||[a.data]).map(d=>b64ToUrl({mime:a.mime,data:d})); }
 function b64ToUrl(a){ const bin=atob(a.data); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([u],{type:a.mime||'audio/webm'})); }
 function sig(){ return items().map(m=>m.id+':'+(m.grade?m.grade.at:0)).join(); }
 async function tick(){
@@ -458,7 +488,7 @@ function renderSync(){
 }
 
 /* ================= STUDENT ================= */
-const R={ unit:null, stage:'pick', stream:null, mr:null, chunks:[], blob:null, url:null, mime:'', t0:0, sec:0, timer:null, raf:null, ctx:null, an:null, sr:null, text:'', interim:'', heard:false, sending:false };
+const R={ unit:null, stage:'pick', stream:null, mr:null, chunks:[], blob:null, url:null, mime:'', t0:0, sec:0, timer:null, raf:null, ctx:null, an:null, sr:null, text:'', interim:'', heard:false, sending:false, parts:[], qi:0 };
 function stageIdx(){ return {pick:0, ready:1, rec:2, review:2, sent:3}[R.stage]??0; }
 function renderSteps(){
   const st=[['01','단원 고르기','평가할 단원 선택'],['02','질문 듣기','Voice AI가 읽어 줘요'],['03','녹음하기','내 말로 설명해요'],['04','제출하기','선생님께 바로 저장']];
@@ -467,14 +497,14 @@ function renderSteps(){
 }
 function renderStudent(){
   $('#units').innerHTML=Object.entries(UNITS).map(([k,u])=>`<button type="button" class="unit" data-unit="${k}" aria-pressed="${+k===R.unit}">
-    <span class="pill sm">${k}단원 · ${u.goal}</span><h3>${esc(u.name)}</h3><p>${esc(u.skill)}</p><span class="tag">언어정보 [V]</span></button>`).join('');
+    <span class="pill sm">${k}단원 · ${u.goal}</span><h3>${esc(u.name)}</h3><p>${esc(u.skill)}</p><span class="tag">${esc(u.tag)}</span></button>`).join('');
   renderSteps(); renderRec(); renderMine(); renderSync();
 }
 $('#units').addEventListener('click',e=>{
   const b=e.target.closest('[data-unit]'); if(!b) return;
   if(R.stage==='rec'){ toast('녹음 중에는 단원을 바꿀 수 없어요.'); return; }
-  resetRecorder(); R.unit=+b.dataset.unit; R.stage='ready'; R.heard=false; renderStudent();
-  speak(GREETING+' '+UNITS[R.unit].q);
+  resetRecorder(true); R.unit=+b.dataset.unit; R.stage='ready'; R.heard=false; renderStudent();
+  speak(questionSpeech(true));
 });
 function speak(text){
   try{
@@ -484,17 +514,30 @@ function speak(text){
     speechSynthesis.speak(u); R.heard=true; return true;
   }catch(e){ return false; }
 }
+function questionSpeech(first){
+  const u=UNITS[R.unit]; let t='';
+  if(first&&R.qi===0) t+=u.intro+' ';
+  if(R.qi===0&&u.material) t+=u.material.read+' ';
+  return t+u.q[R.qi];
+}
+function materialHtml(u){
+  if(!u.material) return '';
+  const m=u.material;
+  return `<p style="font-size:13.5px;margin:4px 0 6px">${esc(m.note)}</p><div class="table-wrap"><table class="mat"><thead><tr>${m.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
 function renderRec(){
   const p=$('#recPanel');
   if(!R.unit){ p.innerHTML=`<span class="pill">02 질문 듣기 · 03 녹음하기</span><div class="empty"><div class="ico">🎙️</div>위에서 단원을 먼저 골라 주세요.</div>`; return; }
-  const u=UNITS[R.unit];
-  const head=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">${esc(u.skill)}</span></div>
-    <div class="ai-bubble"><div class="who">VOICE AI</div><div class="q">${esc(u.q)}</div></div>`;
+  const u=UNITS[R.unit], n=u.q.length;
+  const head=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">${esc(u.skill)}</span>${n>1?`<span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(u.qLabel[R.qi])}</span>`:''}</div>
+    ${R.qi===0?materialHtml(u):''}
+    <div class="ai-bubble"><div class="who">VOICE AI${n>1?' · '+esc(u.qLabel[R.qi]):''}</div><div class="q">${esc(u.q[R.qi])}</div></div>`;
+  const done=R.parts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${R.parts.map((x,i)=>`<span class="pill sm" style="background:#EEF0CF;border-color:#D3D88E">✓ ${esc(u.qLabel[i])} 녹음 ${mmss(x.sec)}</span>`).join('')}</div>`:'';
   const mine=items().filter(m=>m.user===session.id && +m.unit===R.unit);
   const redo=mine.sort((a,b)=>b.at-a.at)[0]; const redoAsk=redo&&redo.grade&&redo.grade.redo;
   if(R.stage==='ready'){
-    p.innerHTML=head+`<div class="controls"><button class="btn line" type="button" data-act="listen">🔊 질문 ${R.heard?'다시 ':''}듣기</button></div>
-      ${redoAsk?`<div class="notice" style="border-color:var(--y);color:var(--y)">선생님이 이 문항을 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
+    p.innerHTML=head+done+`<div class="controls"><button class="btn line" type="button" data-act="listen">🔊 질문 ${R.heard?'다시 ':''}듣기</button></div>
+      ${redoAsk?`<div class="notice">선생님이 이 문항을 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
       <hr class="rule"><div class="controls"><button class="mic" type="button" data-act="start" aria-label="녹음 시작">녹음<br>시작</button>
       <div class="meter" id="meter">${'<i></i>'.repeat(28)}</div><div class="timer" id="timer">0:00</div></div>
       <p style="font-size:12.5px;margin:10px 0 0">처음 녹음할 때 브라우저가 마이크 사용을 물어보면 <b>허용</b>을 눌러 주세요.</p>`;
@@ -504,13 +547,15 @@ function renderRec(){
       <hr class="rule"><div class="pill sm" style="margin-bottom:6px">자동 받아쓰기 (선생님 확인용)</div>
       <div class="transcript ${R.text||R.interim?'':'empty'}" id="trans">${esc(R.text+R.interim)||(R.sr?'말하는 내용이 여기에 적혀요…':'이 브라우저는 자동 받아쓰기를 지원하지 않아요. 녹음은 그대로 저장돼요.')}</div>`;
   } else if(R.stage==='review'){
-    p.innerHTML=head+`<span class="pill sm">내 녹음 · ${mmss(R.sec)}</span><audio controls src="${R.url}"></audio>
+    const last=R.qi===n-1;
+    p.innerHTML=head+done+`<span class="pill sm">내 녹음 · ${mmss(R.sec)}</span><audio controls src="${R.url}"></audio>
       <div class="pill sm" style="margin:6px 0">자동 받아쓰기</div>
       <div class="transcript ${R.text?'':'empty'}">${esc(R.text)||'받아쓴 내용이 없어요. 선생님이 녹음을 직접 들어요.'}</div>
       <hr class="rule"><div class="controls"><button class="btn line" type="button" data-act="again">↺ 다시 녹음</button>
-      <button class="btn y" type="button" data-act="send" ${R.sending?'disabled':''} style="flex:1">${R.sending?'저장하는 중…':'제출하기'}</button></div>`;
+      ${last?`<button class="btn y" type="button" data-act="send" ${R.sending?'disabled':''} style="flex:1">${R.sending?'저장하는 중…':(n>1?'두 답변 제출하기':'제출하기')}</button>`
+            :`<button class="btn y" type="button" data-act="next" style="flex:1">다음 질문 듣기 →</button>`}</div>`;
   } else if(R.stage==='sent'){
-    p.innerHTML=head+`<div class="done-card"><div class="big2">제출 완료!</div>
+    p.innerHTML=head.split('\n')[0]+`<div class="done-card"><div class="big2">제출 완료!</div>
       <p>${net.ok?'녹음이 선생님 대시보드에 바로 저장됐어요.':'녹음을 이 기기에 저장했어요. (공유 저장소에 연결되지 않았어요)'}<br>선생님이 듣고 판정하면 오른쪽 <b>내 제출 기록</b>에 결과가 보여요.</p>
       <button class="btn line" type="button" data-act="new">다른 단원 고르기</button></div>`;
   }
@@ -518,12 +563,13 @@ function renderRec(){
 $('#recPanel').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
-  if(a==='listen'){ if(!speak(UNITS[R.unit].q)) toast('이 브라우저는 읽어 주기를 지원하지 않아요. 화면의 질문을 읽어 주세요.'); renderRec(); }
+  if(a==='listen'){ if(!speak(questionSpeech(false))) toast('이 브라우저는 읽어 주기를 지원하지 않아요. 화면의 질문을 읽어 주세요.'); renderRec(); }
   if(a==='start') startRec();
   if(a==='stop') stopRec();
   if(a==='again'){ resetRecorder(); R.stage='ready'; renderStudent(); }
+  if(a==='next'){ keepPart(); R.qi++; R.stage='ready'; R.heard=false; renderStudent(); speak(questionSpeech(false)); }
   if(a==='send') sendRec();
-  if(a==='new'){ resetRecorder(); R.unit=null; R.stage='pick'; renderStudent(); window.scrollTo({top:0,behavior:'smooth'}); }
+  if(a==='new'){ resetRecorder(true); renderStudent(); window.scrollTo({top:0,behavior:'smooth'}); }
 });
 async function startRec(){
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
@@ -568,21 +614,27 @@ function resetRecorder(hard){
   clearInterval(R.timer); R.timer=null;
   if(R.sr){ const s=R.sr; R.sr=null; try{ s.abort(); }catch(e){} }
   if(R.mr&&R.mr.state!=='inactive'){ R.mr.onstop=null; try{ R.mr.stop(); }catch(e){} }
-  stopStream(); if(R.url) URL.revokeObjectURL(R.url);
+  stopStream(); if(R.url&&!R.parts.some(x=>x.url===R.url)) URL.revokeObjectURL(R.url);
   Object.assign(R,{mr:null,chunks:[],blob:null,url:null,sec:0,text:'',interim:'',sending:false});
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
-  if(hard){ R.unit=null; R.stage='pick'; }
+  if(hard){ R.parts.forEach(x=>{ try{ URL.revokeObjectURL(x.url); }catch(e){} }); R.parts=[]; R.qi=0; R.unit=null; R.stage='pick'; }
 }
 function blobToB64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(blob); }); }
+function keepPart(){ if(R.blob) R.parts.push({blob:R.blob,url:R.url,sec:R.sec,text:R.text}); R.blob=null; R.url=null; R.sec=0; R.text=''; }
 async function sendRec(){
   if(!R.blob||R.sending) return;
+  const u=UNITS[R.unit];
   R.sending=true; renderRec();
-  const audio=await blobToB64(R.blob);
+  const parts=R.parts.concat([{blob:R.blob,url:R.url,sec:R.sec,text:R.text}]);
+  const audio=await Promise.all(parts.map(x=>blobToB64(x.blob)));
+  if(audio.join('').length>MAX_B64){ toast('녹음이 너무 길어요. 조금 짧게 다시 녹음해 주세요.'); R.sending=false; renderRec(); return; }
   const prev=items().filter(m=>m.user===session.id&&+m.unit===R.unit).length;
-  const meta={id:uid(),user:session.id,group:session.group||0,unit:R.unit,item:R.unit+'.1',transcript:R.text,duration:Math.round(R.sec),mime:R.mime,attempt:prev+1,at:Date.now()};
+  const transcript=parts.length>1?parts.map((x,i)=>`[${u.qLabel[i]}] ${x.text||'(받아쓰기 없음)'}`).join('\n'):parts[0].text;
+  const meta={id:uid(),user:session.id,group:session.group||0,unit:R.unit,item:u.qLabel.join('+'),transcript,duration:Math.round(parts.reduce((a,x)=>a+x.sec,0)),mime:R.mime,parts:parts.length,attempt:prev+1,at:Date.now()};
+  const body=audio.length>1?audio:audio[0];
   let ok=false;
-  if(net.ok){ try{ await post({type:'submit',meta,audio}); ok=true; net.items.push(meta); }catch(e){ toast('저장에 실패했어요: '+e.message+' 잠시 뒤 다시 제출해 주세요.'); R.sending=false; renderRec(); return; } }
-  if(!ok){ const L=store.get(K.local)||[]; L.push({cls:cls(),meta,audio}); while(JSON.stringify(L).length>4e6&&L.length>1) L.shift(); store.set(K.local,L); }
+  if(net.ok){ try{ await post({type:'submit',meta,audio:body}); ok=true; net.items.push(meta); }catch(e){ toast('저장에 실패했어요: '+e.message+' 잠시 뒤 다시 제출해 주세요.'); R.sending=false; renderRec(); return; } }
+  if(!ok){ const L=store.get(K.local)||[]; L.push({cls:cls(),meta,audio:body}); while(JSON.stringify(L).length>4e6&&L.length>1) L.shift(); store.set(K.local,L); }
   R.sending=false; R.stage='sent'; renderStudent();
   toast(net.ok?'제출했어요. 선생님 대시보드에 저장됐어요.':'이 기기에 저장했어요.');
 }
@@ -590,7 +642,7 @@ function renderMine(){
   if(!session) return;
   const mine=items().filter(m=>m.user===session.id).sort((a,b)=>b.at-a.at);
   $('#myList').innerHTML = mine.length ? mine.slice(0,8).map(m=>{
-    const g=m.grade, lv=g&&g.redo?'<span class="lv redo">재응답 요청</span>':(g&&g.level?`<span class="lv ${g.level}">${LV[g.level]}</span>`:'<span class="lv none">판정 대기</span>');
+    const g=m.grade, lv=g&&g.redo?'<span class="lv redo">재응답 요청</span>':(g&&g.level?`<span class="lv ${g.level}">${g.score?g.score+'점 · ':''}${LV[g.level]}</span>`:'<span class="lv none">판정 대기</span>');
     return `<li><div class="t"><b>${m.unit}단원 ${esc(UNITS[m.unit]?UNITS[m.unit].name:'')} · ${m.attempt}번째</b><small>${fmtTime(m.at)} · ${mmss(m.duration)}</small></div>${lv}
       ${g&&g.comment?`<div class="fb">선생님: ${esc(g.comment)}</div>`:''}</li>`;
   }).join('') : `<li><small>아직 제출한 녹음이 없어요.</small></li>`;
@@ -600,12 +652,14 @@ function renderMine(){
 let sel=null, fUnit='all', fStatus='all', audioCache={}, draft=null;
 function statusOf(m){ const g=m.grade; if(!g||(!g.level&&!g.redo)) return 'wait'; if(g.redo) return 'redo'; return g.level; }
 function provisional(m){
-  const u=UNITS[m.unit]; if(!u) return null;
+  // reference only: counts which key terms of the design doc are mentioned in the transcript (3·4단원)
+  const u=UNITS[m.unit]; if(!u||!u.keys) return null;
   const t=(m.transcript||'').replace(/\s+/g,' ');
   const hits=u.keys.map(k=>k[1].some(w=>t.includes(w)));
-  if(!t) return {hits, level:null};
-  const r=hits.filter(Boolean).length/hits.length;
-  return {hits, level: r>=1?'full':(r>=0.5?'partial':'remedial')};
+  if(!t) return {hits, score:null, level:null};
+  const c=hits.filter(Boolean).length, need=m.unit===3?5:u.keys.length;
+  const score=c>=need?3:(c>0?2:1);
+  return {hits, score, level:scoreLevel(score)};
 }
 function renderTeacher(fromPoll){
   const isT=session&&session.role==='teacher';
@@ -623,6 +677,9 @@ function renderTeacher(fromPoll){
     ['보충 필요',c('remedial')+c('partial'),'건',`충분히 설명하지 못함 ${c('partial')} · 보충 필요 ${c('remedial')}`]
   ].map(s=>`<div class="stat"><span class="pill wide">${s[0]}</span><div class="num">${s[1]}<small>${s[2]}</small></div><hr class="rule"><p>${s[3]}</p></div>`).join('');
 
+  $('#critBox').innerHTML=Object.entries(UNITS).filter(([k])=>fUnit==='all'||k===String(fUnit)).map(([k,u])=>`<div class="crit-unit"><h3>${k}단원 ${esc(u.name)} <small>${esc(u.skill)}</small></h3>
+    <p class="src">${esc(u.src)}</p><p><b>달성 기준</b> ${esc(u.crit)}</p>
+    ${u.rubric?`<table class="crit">${u.rubric.map(([sc,t])=>`<tr><td><span class="lv ${scoreLevel(sc)}">${sc}점</span></td><td>${esc(t)}</td></tr>`).join('')}</table>`:'<p class="src">설계안의 이 문항은 단계별 점수 기준 없이 달성 기준만 있어요. 탐구 루브릭(5개 영역, 20점)은 문항 1~5 전체에 적용돼요.</p>'}</div>`).join('');
   $('#fUnit').innerHTML=`<option value="all">전체 단원</option>`+Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${String(fUnit)===k?'selected':''}>${k}단원 ${u.name}</option>`).join('');
   const F=[['all','전체'],['wait','판정 대기'],['full','충분히 설명함'],['partial','충분히 설명하지 못함'],['remedial','보충 필요'],['redo','재응답 요청']];
   $('#fStatus').innerHTML=F.map(f=>`<button type="button" class="chip" data-st="${f[0]}" aria-pressed="${fStatus===f[0]}">${f[1]}</button>`).join('');
@@ -632,8 +689,8 @@ function renderTeacher(fromPoll){
     list.map(m=>{ const p=provisional(m), st=statusOf(m);
       return `<tr data-id="${esc(m.id)}" class="${sel===m.id?'sel':''}"><td>${st==='wait'?'<span class="new"></span>':''}<b>${esc(m.user)}</b><br><small style="color:var(--y)">${m.group?m.group+'모둠':''} · ${m.attempt}번째</small></td>
       <td>${m.unit}단원</td><td>${ago(m.at)}</td><td>${mmss(m.duration)}</td>
-      <td>${p&&p.level?`<span class="lv ${p.level}" style="opacity:.8">${LV[p.level]}</span>`:'<small>전사 없음</small>'}</td>
-      <td>${st==='wait'?'<span class="lv none">판정 대기</span>':(st==='redo'?'<span class="lv redo">재응답 요청</span>':`<span class="lv ${st}">${LV[st]}</span>`)}</td></tr>`; }).join('')+`</tbody></table>`
+      <td>${p&&p.level?`<span class="lv ${p.level}" style="opacity:.8">${p.score}점 · ${LV[p.level]}</span>`:(p?'<small>전사 없음</small>':'<small>—</small>')}</td>
+      <td>${st==='wait'?'<span class="lv none">판정 대기</span>':(st==='redo'?'<span class="lv redo">재응답 요청</span>':`<span class="lv ${st}">${m.grade&&m.grade.score?m.grade.score+'점 · ':''}${LV[st]}</span>`)}</td></tr>`; }).join('')+`</tbody></table>`
     : `<div class="empty"><div class="ico">🎧</div><b style="color:var(--w)">아직 제출된 녹음이 없어요.</b><br><small>학생이 ${esc(cls())}으로 로그인해 녹음을 제출하면 여기에 바로 나타나요.</small></div>`;
   // a poll that only brought other students' recordings must not rebuild the open grade panel (audio, typing)
   if(!fromPoll||gradeSig()!==lastGradeSig) renderGrade();
@@ -649,44 +706,51 @@ function renderGrade(){
   const p=$('#gradePanel'); const m=items().find(x=>x.id===sel);
   if(!m){ p.innerHTML=`<span class="pill">녹음 듣고 판정하기</span><div class="empty"><div class="ico">👈</div>왼쪽 목록에서 녹음을 고르세요.</div>`; return; }
   const u=UNITS[m.unit], pv=provisional(m), g=m.grade||{};
-  if(!draft||draft.id!==m.id) draft={id:m.id, level:g.level||null, checks:(g.checks&&g.checks.length?g.checks:(pv?pv.hits:[])).slice(), comment:g.comment||'', redo:!!g.redo};
+  if(!draft||draft.id!==m.id) draft={id:m.id, score:g.score||null, level:g.level||null, checks:(g.checks&&g.checks.length?g.checks:(pv?pv.hits:[])).slice(), comment:g.comment||'', redo:!!g.redo};
   const a=audioCache[m.id];
+  const audios=a&&a.urls?a.urls.map((url,i)=>`${a.urls.length>1?`<div class="pill sm" style="margin-top:6px">${esc(u.qLabel[i]||('답변 '+(i+1)))}</div>`:''}<audio controls src="${url}"></audio>`).join(''):
+    `<button class="btn y block" type="button" data-g="play" ${a&&a.loading?'disabled':''}>${a&&a.loading?'녹음 불러오는 중…':(a&&a.err?'다시 시도: '+esc(a.err):'▶ 녹음 불러와 듣기 ('+mmss(m.duration)+')')}</button>`;
+  const lvBtns=u.rubric
+    ? u.rubric.map(([sc,t])=>{ const L=scoreLevel(sc); return `<button type="button" class="lvbtn" data-sc="${sc}" aria-pressed="${draft.score===sc&&!draft.redo}"><i class="sc">${sc}점</i><div><b>${LV[L]}</b><span>${esc(t)}</span></div></button>`; }).join('')
+    : `<button type="button" class="lvbtn" data-lv="full" aria-pressed="${draft.level==='full'&&!draft.redo}"><i>🟢</i><div><b>충분히 설명함</b><span>달성 기준 충족: ${esc(u.crit)}</span></div></button>
+       <button type="button" class="lvbtn" data-lv="partial" aria-pressed="${draft.level==='partial'&&!draft.redo}"><i>🟠</i><div><b>충분히 설명하지 못함</b><span>달성 기준에 일부만 도달 (설계안에 단계별 기준 없음, 교사 판단)</span></div></button>
+       <button type="button" class="lvbtn" data-lv="remedial" aria-pressed="${draft.level==='remedial'&&!draft.redo}"><i>🔴</i><div><b>보충 필요</b><span>달성 기준에 도달하지 못함 (설계안에 단계별 기준 없음, 교사 판단)</span></div></button>`;
   p.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(m.user)}</span><span class="pill out sm">${m.unit}단원 ${esc(u.name)} · ${m.attempt}번째 · ${fmtTime(m.at)}</span></div>
-    <div class="ai-bubble"><div class="who">VOICE AI 질문 · ${esc(u.skill)}</div><div class="q" style="font-size:15px">${esc(u.q)}</div></div>
-    ${a&&a.url?`<audio controls src="${a.url}"></audio>`:`<button class="btn y block" type="button" data-g="play" ${a&&a.loading?'disabled':''}>${a&&a.loading?'녹음 불러오는 중…':(a&&a.err?'다시 시도: '+esc(a.err):'▶ 녹음 불러와 듣기 ('+mmss(m.duration)+')')}</button>`}
+    ${materialHtml(u)}
+    ${u.q.map((q,i)=>`<div class="ai-bubble"><div class="who">VOICE AI ${esc(u.qLabel[i])} · ${esc(u.skill)}</div><div class="q" style="font-size:15px">${esc(q)}</div></div>`).join('')}
+    ${audios}
     <div class="pill sm" style="margin:10px 0 6px">자동 받아쓰기</div>
     <div class="transcript ${m.transcript?'':'empty'}">${esc(m.transcript)||'받아쓴 내용이 없어요. 녹음을 들어 주세요.'}</div>
     <hr class="rule">
-    <div class="pill sm">핵심 용어 확인</div>
-    <p style="font-size:12px;margin:6px 0 0">${pv&&m.transcript?'AI가 받아쓰기에서 찾은 용어를 미리 체크했어요(언급 여부만). 뜻을 바르게 설명했는지는 듣고 고쳐 주세요.':'설명한 용어를 체크하세요.'}</p>
-    <div class="checks2">${u.keys.map((k,i)=>`<label class="${pv&&pv.hits[i]?'hit':''}"><input type="checkbox" data-ck="${i}" ${draft.checks[i]?'checked':''}> ${esc(k[0])}</label>`).join('')}</div>
-    <p style="font-size:12.5px;margin:4px 0 0;color:var(--y)">달성 기준: ${esc(u.crit)}</p>
-    ${pv&&pv.level?`<p style="font-size:12.5px;margin:6px 0 0">AI 잠정 판정: <span class="lv ${pv.level}">${LV[pv.level]}</span> <small>(용어 언급 기준, 참고용)</small></p>`:''}
-    <div class="levels">
-      <button type="button" class="lvbtn" data-lv="full" aria-pressed="${draft.level==='full'&&!draft.redo}"><i>🟢</i><div><b>충분히 설명함</b><span>핵심 용어의 뜻을 모두 자기 말로 정확히 설명함</span></div></button>
-      <button type="button" class="lvbtn" data-lv="partial" aria-pressed="${draft.level==='partial'&&!draft.redo}"><i>🟠</i><div><b>충분히 설명하지 못함</b><span>일부 용어만 바르게 설명하거나 설명이 불완전함</span></div></button>
-      <button type="button" class="lvbtn" data-lv="remedial" aria-pressed="${draft.level==='remedial'&&!draft.redo}"><i>🔴</i><div><b>보충 필요</b><span>핵심 의미 오류나 응답 부족, 보충 지도 필요</span></div></button>
-    </div>
-    <label style="display:flex;gap:8px;align-items:center;color:var(--w);font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--y)"> 잘 들리지 않아 <b>재응답 요청</b>하기 (학생 화면에 안내돼요)</label>
+    <div class="pill sm">채점 기준 · ${esc(u.src)}</div>
+    <p style="font-size:13px;margin:6px 0 0"><b>달성 기준:</b> ${esc(u.crit)}</p>
+    ${u.example?`<p style="font-size:12.5px;margin:4px 0 0;color:var(--ink-2)">${esc(u.example)}</p>`:''}
+    ${u.keys?`<p style="font-size:12px;margin:8px 0 0;color:var(--ink-2)">${pv&&m.transcript?'받아쓰기에서 찾은 용어를 미리 체크했어요(언급 여부만). 뜻을 바르게 설명했는지는 듣고 고쳐 주세요.':'설명한 용어를 체크하세요.'}</p>
+      <div class="checks2">${u.keys.map((k,i)=>`<label class="${pv&&pv.hits[i]?'hit':''}"><input type="checkbox" data-ck="${i}" ${draft.checks[i]?'checked':''}> ${esc(k[0])}</label>`).join('')}</div>`:''}
+    ${pv&&pv.level?`<p style="font-size:12.5px;margin:6px 0 0">AI 잠정 채점: <span class="lv ${pv.level}">${pv.score}점 · ${LV[pv.level]}</span> <small>(용어 언급 개수 기준, 참고용)</small></p>`:''}
+    <div class="levels">${lvBtns}</div>
+    ${u.rubric?`<p style="font-size:11.5px;margin:-2px 0 8px;color:var(--ink-2)">점수 옆 표시: 4·3점 충분히 설명함 · 2점 충분히 설명하지 못함 · 1점 보충 필요</p>`:''}
+    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--olive)"> 전사가 불명확하거나 기기 오류라 <b>재응답 요청</b>하기 (학생 화면에 안내돼요)</label>
     <div class="pill sm" style="margin-bottom:6px">학생에게 줄 피드백 (선택)</div>
-    <textarea id="cmt" placeholder="예: 자전과 공전의 중심을 잘 구별했어요. 천체가 움직여 보이는 까닭을 한 번 더 말해 볼까요?">${esc(draft.comment)}</textarea>
+    <textarea id="cmt" placeholder="구체적인 탐구 행동을 짚어 주세요. 학생 간 비교는 하지 않아요.">${esc(draft.comment)}</textarea>
     <div class="controls" style="margin-top:12px"><button class="btn y" type="button" data-g="save" style="flex:1">판정 저장</button><button class="btn line sm" type="button" data-g="del">녹음 삭제</button></div>
     ${g.at?`<p style="font-size:12px;margin:8px 0 0">마지막 저장: ${fmtTime(g.at)} · ${esc(g.by||'')}</p>`:''}`;
 }
 $('#gradePanel').addEventListener('click',async e=>{
   const m=items().find(x=>x.id===sel); if(!m) return;
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.lv){ draft.level=b.dataset.lv; draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
+  if(b.dataset.lv){ draft.level=b.dataset.lv; draft.score=null; draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
+  if(b.dataset.sc){ draft.score=+b.dataset.sc; draft.level=scoreLevel(draft.score); draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
   if(b.dataset.g==='play'){
     audioCache[m.id]={loading:true}; renderGrade();
-    try{ const a=await getAudio(m.id); audioCache[m.id]={url:b64ToUrl(a)}; }catch(err){ audioCache[m.id]={err:err.message}; }
+    try{ const a=await getAudio(m.id); audioCache[m.id]={urls:audioUrls(a)}; }catch(err){ audioCache[m.id]={err:err.message}; }
     if(sel===m.id){ draft.comment=($('#cmt')||{}).value??draft.comment; renderGrade(); const au=$('#gradePanel audio'); if(au) au.play().catch(()=>{}); }
     return;
   }
   if(b.dataset.g==='save'){
     draft.comment=$('#cmt').value; draft.redo=$('#redoBox').checked;
-    if(!draft.level&&!draft.redo){ toast('세 단계 중 하나를 고르거나 재응답 요청을 체크해 주세요.'); return; }
-    const grade={level:draft.redo?null:draft.level, checks:draft.checks, comment:draft.comment, redo:draft.redo, by:session.id};
+    if(!draft.level&&!draft.redo){ toast('판정을 고르거나 재응답 요청을 체크해 주세요.'); return; }
+    const grade={level:draft.redo?null:draft.level, score:draft.redo?null:draft.score, checks:draft.checks, comment:draft.comment, redo:draft.redo, by:session.id};
     try{
       if(net.ok) await post({type:'grade',id:m.id,grade});
       else { const L=store.get(K.local)||[]; const x=L.find(x=>x.meta.id===m.id); if(x){ x.meta.grade=Object.assign({},grade,{at:Date.now()}); store.set(K.local,L); } }
