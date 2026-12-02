@@ -22,6 +22,7 @@ async function redis(commands) {
 
 const clean = (v, n = 40) => String(v == null ? '' : v).slice(0, n);
 const metaKey = (cls) => 'vai:meta:' + cls;
+const MAX_PARTS = 10; // recordings (questions) per submission
 const audioKey = (cls, id, k) => 'vai:audio:' + cls + ':' + id + (k === undefined ? '' : ':' + k);
 
 function pickMeta(m) {
@@ -32,7 +33,7 @@ function pickMeta(m) {
     group: +m.group || 0,
     unit: +m.unit || 0,
     item: clean(m.item, 40),
-    parts: Math.min(6, Math.max(1, +m.parts || 1)),
+    parts: Math.min(MAX_PARTS, Math.max(1, +m.parts || 1)),
     split: !!m.split,
     choice: clean(m.choice, 20),
     transcript: clean(m.transcript, 3000),
@@ -53,7 +54,7 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const cls = clean(req.query.cls);
       if (req.query.audio) {
-        const k = req.query.k === undefined ? undefined : Math.min(5, Math.max(0, parseInt(req.query.k, 10) || 0));
+        const k = req.query.k === undefined ? undefined : Math.min(MAX_PARTS - 1, Math.max(0, parseInt(req.query.k, 10) || 0));
         const [a] = await redis([['GET', audioKey(cls, clean(req.query.audio), k)]]);
         if (!a) { res.status(404).json({ error: 'not found' }); return; }
         res.status(200).json(JSON.parse(a));
@@ -75,7 +76,7 @@ module.exports = async (req, res) => {
 
       if (b.type === 'audio' && b.id && b.data) {
         // one recording per question, uploaded before the 'submit' that lists them (meta.split)
-        const k = Math.min(5, Math.max(0, parseInt(b.k, 10) || 0));
+        const k = Math.min(MAX_PARTS - 1, Math.max(0, parseInt(b.k, 10) || 0));
         const data = String(b.data);
         if (data.length > MAX_AUDIO_B64) { res.status(413).json({ error: 'recording too long' }); return; }
         await redis([['SET', audioKey(cls, clean(b.id), k), JSON.stringify({ mime: clean(b.mime, 60), data }), 'EX', TTL]]);
@@ -102,7 +103,7 @@ module.exports = async (req, res) => {
         m.grade = {
           level: ['full', 'partial', 'remedial'].includes(g.level) ? g.level : null,
           score: [1, 2, 3, 4].includes(+g.score) ? +g.score : null,
-          scores: Array.isArray(g.scores) ? g.scores.slice(0, 6).map((x) => ([1, 2, 3, 4].includes(+x) ? +x : null)) : [],
+          scores: Array.isArray(g.scores) ? g.scores.slice(0, MAX_PARTS).map((x) => ([1, 2, 3, 4].includes(+x) ? +x : null)) : [],
           checks: Array.isArray(g.checks) ? g.checks.slice(0, 10).map((x) => !!x) : [],
           comment: clean(g.comment, 600),
           redo: !!g.redo,
@@ -112,7 +113,7 @@ module.exports = async (req, res) => {
         await redis([['HSET', mk, m.id, JSON.stringify(m)]]);
       } else if (b.type === 'delete' && b.id) {
         const id = clean(b.id);
-        await redis([['HDEL', mk, id], ['DEL', audioKey(cls, id), ...[0, 1, 2, 3, 4, 5].map((k) => audioKey(cls, id, k))]]);
+        await redis([['HDEL', mk, id], ['DEL', audioKey(cls, id), ...Array.from({ length: MAX_PARTS }, (_, k) => audioKey(cls, id, k))]]);
       } else {
         res.status(400).json({ error: 'bad request' });
         return;
