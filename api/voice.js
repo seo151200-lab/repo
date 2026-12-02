@@ -1,4 +1,4 @@
-// Voice AI verbal-information oral assessment (voice/index.html).
+// Voice AI oral inquiry assessment (voice/index.html).
 // Stores each student's recording and the teacher's judgment in Upstash Redis
 // (same KV_REST_API_* / UPSTASH_REDIS_REST_* variables as api/records.js).
 
@@ -22,7 +22,7 @@ async function redis(commands) {
 
 const clean = (v, n = 40) => String(v == null ? '' : v).slice(0, n);
 const metaKey = (cls) => 'vai:meta:' + cls;
-const audioKey = (cls, id) => 'vai:audio:' + cls + ':' + id;
+const audioKey = (cls, id, k) => 'vai:audio:' + cls + ':' + id + (k === undefined ? '' : ':' + k);
 
 function pickMeta(m) {
   // keep only known fields, bounded in size
@@ -32,7 +32,9 @@ function pickMeta(m) {
     group: +m.group || 0,
     unit: +m.unit || 0,
     item: clean(m.item, 40),
-    parts: Math.min(3, Math.max(1, +m.parts || 1)),
+    parts: Math.min(6, Math.max(1, +m.parts || 1)),
+    split: !!m.split,
+    choice: clean(m.choice, 20),
     transcript: clean(m.transcript, 3000),
     duration: Math.min(600, +m.duration || 0),
     mime: clean(m.mime, 60),
@@ -51,7 +53,8 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const cls = clean(req.query.cls);
       if (req.query.audio) {
-        const [a] = await redis([['GET', audioKey(cls, clean(req.query.audio))]]);
+        const k = req.query.k === undefined ? undefined : Math.min(5, Math.max(0, parseInt(req.query.k, 10) || 0));
+        const [a] = await redis([['GET', audioKey(cls, clean(req.query.audio), k)]]);
         if (!a) { res.status(404).json({ error: 'not found' }); return; }
         res.status(200).json(JSON.parse(a));
         return;
@@ -70,7 +73,16 @@ module.exports = async (req, res) => {
       const cls = clean(b.cls);
       const mk = metaKey(cls);
 
-      if (b.type === 'submit' && b.meta && b.meta.id && b.audio) {
+      if (b.type === 'audio' && b.id && b.data) {
+        // one recording per question, uploaded before the 'submit' that lists them (meta.split)
+        const k = Math.min(5, Math.max(0, parseInt(b.k, 10) || 0));
+        const data = String(b.data);
+        if (data.length > MAX_AUDIO_B64) { res.status(413).json({ error: 'recording too long' }); return; }
+        await redis([['SET', audioKey(cls, clean(b.id), k), JSON.stringify({ mime: clean(b.mime, 60), data }), 'EX', TTL]]);
+      } else if (b.type === 'submit' && b.meta && b.meta.id && b.meta.split) {
+        const meta = pickMeta(b.meta);
+        await redis([['HSET', mk, meta.id, JSON.stringify(meta)], ['EXPIRE', mk, TTL]]);
+      } else if (b.type === 'submit' && b.meta && b.meta.id && b.audio) {
         // one recording (string) or one per question (array, e.g. first + follow-up question)
         const parts = Array.isArray(b.audio) ? b.audio.slice(0, 3).map(String) : [String(b.audio)];
         if (parts.join('').length > MAX_AUDIO_B64) { res.status(413).json({ error: 'recording too long' }); return; }
@@ -90,6 +102,7 @@ module.exports = async (req, res) => {
         m.grade = {
           level: ['full', 'partial', 'remedial'].includes(g.level) ? g.level : null,
           score: [1, 2, 3, 4].includes(+g.score) ? +g.score : null,
+          scores: Array.isArray(g.scores) ? g.scores.slice(0, 6).map((x) => ([1, 2, 3, 4].includes(+x) ? +x : null)) : [],
           checks: Array.isArray(g.checks) ? g.checks.slice(0, 10).map((x) => !!x) : [],
           comment: clean(g.comment, 600),
           redo: !!g.redo,
@@ -98,7 +111,8 @@ module.exports = async (req, res) => {
         };
         await redis([['HSET', mk, m.id, JSON.stringify(m)]]);
       } else if (b.type === 'delete' && b.id) {
-        await redis([['HDEL', mk, clean(b.id)], ['DEL', audioKey(cls, clean(b.id))]]);
+        const id = clean(b.id);
+        await redis([['HDEL', mk, id], ['DEL', audioKey(cls, id), ...[0, 1, 2, 3, 4, 5].map((k) => audioKey(cls, id, k))]]);
       } else {
         res.status(400).json({ error: 'bad request' });
         return;

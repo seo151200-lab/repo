@@ -204,6 +204,26 @@ table.mat tbody th{color:var(--ink-2);font-weight:700}
 .sync i{width:10px;height:10px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 4px rgba(168,174,69,.25);flex:none}
 .sync.off{background:#FDEBD0;border:1.5px solid #F1C98C;color:var(--ink);padding:10px 14px;border-radius:12px}
 .sync.off i{background:var(--red);box-shadow:none}
+.follow{background:#F6F8E6;border:1.5px solid #DDE1A8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
+.follow p{margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.qa{margin-top:6px}
+.qa .ai-bubble{margin:10px 0 6px}
+.rub-list{display:grid;gap:8px;margin:10px 0}
+.rubrow{border:2px solid var(--line);background:#FFFCF6;border-radius:12px;padding:10px 12px}
+.rubrow .rh{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.rubrow .rh b{font-family:var(--hand);font-size:20px}
+.rubrow p{margin:4px 0 0;font-size:13px}
+.scbtns{display:flex;gap:6px}
+.scb{width:38px;height:34px;border-radius:10px;border:2px solid var(--line);background:#fff;font-family:var(--hand);font-weight:700;font-size:20px;line-height:1}
+.scb[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff}
+.result{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;margin:6px 0 10px}
+.result b{font-family:var(--hand);font-size:26px}
+table.rub{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:720px}
+table.rub th,table.rub td{padding:9px 10px;border-bottom:1.5px dashed var(--line);text-align:left;vertical-align:top}
+table.rub thead th{background:var(--cream);font-size:13px;white-space:nowrap}
+table.rub tbody th{font-family:var(--hand);font-size:19px;color:var(--orange-d);white-space:nowrap}
+.rule-note{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px;margin:12px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;z-index:50;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .locked{text-align:center;padding:50px 20px}
@@ -343,51 +363,71 @@ let SS; try{ SS=sessionStorage; }catch(e){ SS=null; }
 const K = { session:'vai.session', last:'vai.lastUser', local:'vai.localItems' };
 const mem = { session:null };
 
-/* ---------- assessment items and criteria, taken from the 1~4단원 Micro 교수설계안 (12차시 Voice AI 평가) ---------- */
-// q: questions read by Voice AI in order (one recording each). rubric: score descriptors from the design doc.
+/* ---------- assessment items: inquiry task of each unit, scored against the team ABCD 교수목표 (D) ---------- */
+// Each unit: one discrepancy case (material), four questions read in order (one recording each).
+// q[2] may ask the student to pick the condition to check first (choice); q[3] then shows that follow-up record.
+const QLABEL = ['관련 조건 찾기','설명·가설 비교','후속 탐구','증거로 판단'];
 const UNITS = {
-  1:{ name:'산과 염기', goal:'Goal 1', skill:'B. Voice AI 평가 · 관찰 결과로 친구의 주장 검토하기', tag:'Voice AI 평가 B (20%)',
+  1:{ name:'산과 염기', goal:'Goal 1',
       intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
-      q:['투명한 용액 X와 Y를 검사했더니 둘 다 산성이었어요. 한 친구가 “그러면 투명한 용액은 모두 산성이야”라고 말했어요. 이 실험 결과만으로 친구의 말이 맞다고 할 수 있나요? 이유를 설명해 주세요.',
-         '이번 실험에서 확인한 사실과 아직 알 수 없는 것을 각각 말해 주세요.'],
-      qLabel:['첫 질문','공통 후속 질문'],
-      rubric:[[4,'X와 Y가 산성임을 확인했고, 두 용액만 검사했으므로 다른 투명한 용액까지 산성이라고 결론 내릴 수 없다고 설명한다.'],
-              [3,'X와 Y가 산성이라는 결과를 언급하고 친구의 결론을 받아들이기 어렵다고 판단하나, 그 이유를 충분히 설명하지 못한다.'],
-              [2,'X와 Y의 실험 결과 또는 친구의 주장에 대한 판단 중 하나만 적절하게 제시한다.'],
-              [1,'두 용액의 결과를 근거로 모든 투명한 용액이 산성이라고 결론 내린다.']],
-      crit:'첫 질문과 공통 후속 질문으로 친구의 주장이 관찰 자료로 확인할 수 있는 범위를 넘어서는지 판단하는 능력을 평가한다. 교사는 두 답변을 함께 보고 한 번 채점한다.', keys:null },
-  2:{ name:'물체의 운동', goal:'Goal 2', skill:'문항 1 · 빠르기 비교 (2.1·2.2)', tag:'Voice AI 구술평가 문항 1',
+      material:{ note:'두 모둠은 같은 종류의 비눗물과 붉은 양배추 지시약을 쓰면 색이 비슷할 것으로 예상했어요.',
+        head:['조건','A모둠','B모둠'],
+        rows:[['용액','비눗물 10mL','같은 비눗물 5mL와 물 5mL'],['지시약','3방울','5방울'],['배경과 용기','흰 배경과 투명 컵','흰 배경과 투명 컵'],['관찰','상대적으로 진함','상대적으로 연함']],
+        read:'두 모둠은 같은 종류의 비눗물과 붉은 양배추 지시약을 쓰면 색이 비슷할 거라고 예상했어. A모둠은 비눗물 10밀리리터에 지시약을 3방울 넣었고, B모둠은 같은 비눗물 5밀리리터와 물 5밀리리터에 지시약을 5방울 넣었어. 두 모둠 모두 흰 배경과 투명 컵을 썼어. A모둠은 상대적으로 진했고, B모둠은 상대적으로 연했어.' },
+      q:['기록을 보고 색 차이와 관련된 조건을 두 가지 이상 찾아서, 각각 어느 기록과 관련되는지 말해 줘.',
+         '색 차이가 생긴 까닭으로 생각할 수 있는 설명을 두 가지 말하고, 기록을 근거로 두 설명을 비교해 줘.',
+         '먼저 확인할 조건을 하나 골라 줘. 그 조건만 바꾸고 무엇을 같게 할지, 무엇을 관찰할지 계획을 말해 줘.',
+         '다른 모둠이 네가 고른 조건을 확인해 본 실험 기록이야. 관찰 결과를 근거로 처음 설명을 그대로 둘지, 고칠지, 아직 판단을 미룰지 말하고 그 까닭을 말해 줘.'],
+      choice:[['conc','비눗물의 진하기'],['drops','지시약 양']],
+      followup:{ conc:'용액을 각각 10mL로 맞추고 지시약을 3방울씩 넣었다. 같은 흰 배경에서 두 번 모두 묽힌 쪽이 더 연하게 보였다.',
+                 drops:'같은 진하기의 비눗물을 10mL씩 담고 지시약을 3방울과 5방울 넣었다. 같은 흰 배경에서 두 번 모두 뚜렷한 색 차이를 구별하기 어려웠다.' } },
+  2:{ name:'물체의 운동', goal:'Goal 2',
       intro:'안녕! 오늘은 태엽 자동차 두 모둠의 기록을 보고 네 생각을 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
-      material:{ head:['구분','1모둠','2모둠'], rows:[['출발 방법','손을 놓아 출발','손으로 밀어 출발'],['이동 거리','2m','3m'],['걸린 시간','2.0초','4.0초'],['초시계를 누른 순간','결승선을 통과할 때','자동차가 멈춘 뒤'],['기록지 색','노란색','파란색']],
-        read:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어. 1모둠은 손을 놓아 출발했고, 2미터를 2.0초 동안 갔어. 초시계는 결승선을 통과할 때 눌렀고 기록지는 노란색이야. 2모둠은 손으로 밀어 출발했고, 3미터를 4.0초 동안 갔어. 초시계는 자동차가 멈춘 뒤 눌렀고 기록지는 파란색이야.',
-        note:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어요.' },
-      q:['두 모둠은 이동 거리도 걸린 시간도 달라. 어느 모둠 자동차가 더 빠르게 기록됐는지, 어떻게 비교했는지 단위와 함께 말해 줘.'],
-      qLabel:['문항 1'],
-      rubric:[[4,'두 모둠 기록을 속력(1모둠 1.0m/s, 2모둠 0.75m/s)으로 바꾸어 같은 기준에서 비교하고, 단위와 함께 1모둠이 더 빠르다고 말하며 1초 동안 간 거리로 비교한 까닭까지 설명한다.'],
-              [3,'속력으로 바꾸어 같은 기준에서 비교하고 단위를 말한다. (달성 기준)'],
-              [2,'더 빠른 모둠을 말하지만 속력 계산, 같은 기준 비교, 단위 중 일부가 빠지거나 틀린다.'],
-              [1,'이동 거리나 걸린 시간 하나만으로 비교하거나 비교 근거를 말하지 못한다.']],
-      crit:'속력으로 바꾸어 같은 기준에서 비교하고 단위를 말한다(PO 2.2).', keys:null },
-  3:{ name:'식물의 구조와 기능', goal:'Goal 3', skill:'문항 1 · 3.1 기본 의미', tag:'언어정보 [V] · 문항 1',
+      material:{ note:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어요.',
+        head:['구분','1모둠','2모둠'],
+        rows:[['출발 방법','손을 놓아 출발','손으로 밀어 출발'],['이동 거리','2m','3m'],['걸린 시간','2.0초','4.0초'],['초시계를 누른 순간','결승선을 통과할 때','자동차가 멈춘 뒤'],['기록지 색','노란색','파란색']],
+        read:'두 모둠이 같은 태엽 자동차의 속력을 쟀는데 결과가 다르게 나왔어. 1모둠은 손을 놓아 출발했고, 2미터를 2.0초 동안 갔어. 초시계는 결승선을 통과할 때 눌렀고 기록지는 노란색이야. 2모둠은 손으로 밀어 출발했고, 3미터를 4.0초 동안 갔어. 초시계는 자동차가 멈춘 뒤 눌렀고 기록지는 파란색이야.' },
+      q:['두 모둠의 결과가 다른 데 관련 있는 조건과 재는 방법(측정 요인)을 두 가지 이상 찾아 기록과 연결해서 말해 줘. 관계없는 것이 있다면 왜 빼는지도 말해 줘.',
+         '두 모둠의 속력이 다르게 나온 까닭으로 생각할 수 있는 설명을 두 가지 말하고, 기록을 근거로 두 설명을 비교해 줘.',
+         '처음 차이가 왜 생겼는지 확인하려면 어떤 조건 하나만 다르게 하고, 어떤 조건들을 같게 해야 할까? 계획을 말한 뒤 1m 구간에서 3번 재 보고 값을 기록지에 적어 줘.',
+         '3번 잰 값을 보고, 처음 두 모둠의 차이가 무엇 때문이었는지 말해 줘. 처음 생각을 그대로 둘지, 고칠지와 그 까닭도 말해 줘.'] },
+  3:{ name:'식물의 구조와 기능', goal:'Goal 3',
       intro:'안녕! 오늘은 네가 생각한 식물의 구조와 기능에 대해 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
-      q:['식물의 세포, 뿌리, 줄기, 잎, 꽃이 하는 일은 각각 무엇일까? 증산 작용이란 어떤 현상인지 네 말로 설명해 줄래?'],
-      qLabel:['문항 1'],
-      rubric:[[4,'세포, 뿌리, 줄기, 잎, 꽃, 증산 작용 의미 정확, 식물 예시까지 연결'],[3,'용어 5개 이상 정확히 진술 (달성 기준)'],[2,'일부 용어 의미만 바르게 진술'],[1,'핵심 용어 의미 오류']],
-      crit:'세포, 뿌리(물 흡수), 줄기(물 이동), 잎(양분/증산), 꽃(수분/열매) 및 증산 작용의 의미를 정확히 진술한다.',
-      keys:[['세포',['세포']],['뿌리',['뿌리']],['줄기',['줄기']],['잎',['잎']],['꽃',['꽃']],['증산 작용',['증산']]] },
-  4:{ name:'지구의 운동', goal:'Goal 4', skill:'문항 1 · 4.1 기본 의미', tag:'언어정보 [V] · 문항 1',
+      material:{ note:'1모둠과 2모둠이 토마토 모종을 붉은 색소 물에 꽂아 뒀는데 잎이 붉게 물든 정도가 달랐어요.',
+        head:['조건','1모둠','2모둠'],
+        rows:[['모종을 둔 곳','햇빛이 드는 창가','어두운 그늘'],['뿌리 상태','뿌리가 온전함','뿌리 일부가 잘림'],['잎','그대로 둠','비닐봉지를 씌움'],['꽂아 둔 시간','3시간','3시간'],['컵 색','투명','파란색'],['결과','잎이 붉게 많이 물듦','잎이 거의 물들지 않음']],
+        read:'1모둠과 2모둠이 토마토 모종을 붉은 색소 물에 3시간 꽂아 뒀는데 잎이 붉게 물든 정도가 달랐어. 1모둠은 햇빛이 드는 창가에 두었고, 뿌리가 온전했고, 잎은 그대로 두었고, 투명한 컵을 썼어. 잎이 붉게 많이 물들었어. 2모둠은 어두운 그늘에 두었고, 뿌리 일부가 잘렸고, 잎에 비닐봉지를 씌웠고, 파란 컵을 썼어. 잎이 거의 물들지 않았어.' },
+      q:['두 모둠의 실험 조건 기록을 비교해서, 잎이 물든 정도에 영향을 준 관련 조건을 두 가지 이상 찾아 말해 줘.',
+         '잎이 물든 정도가 다른 까닭으로 생각할 수 있는 설명을 두 가지 말하고, 기록을 근거로 두 설명을 비교해 줘.',
+         '결과 차이의 원인을 확인하기 위해 어떤 조건 하나만 다르게 하고 나머지는 같게 유지해서 추가 관찰을 계획할 수 있을까? 먼저 확인할 조건을 고르고 어떻게 관찰할지 말해 줘.',
+         '네가 고른 조건으로 추가 관찰한 결과야. 처음 설명이 맞았는지, 아니면 수정해야 하는지 이유와 함께 말해 줘.'],
+      choice:[['sun','햇빛 조건'],['root','뿌리 상태']],
+      followup:{ sun:'모종 상태와 물 양을 같게 하고 놓는 곳만 다르게 했다. 창가에 3시간 둔 모종은 잎으로 붉은 색소가 활발하게 올라갔고, 그늘에 3시간 둔 모종은 색소가 늦게 올라갔다.',
+                 root:'놓는 곳과 물 양을 같게 하고 뿌리 상태만 다르게 했다. 뿌리가 온전한 모종은 플라스크의 물이 더 많이 줄고 잎에 색소가 훨씬 많이 올라갔고, 뿌리 일부를 자른 모종은 적게 올라갔다.' } },
+  4:{ name:'지구의 운동', goal:'Goal 4',
       intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
-      q:['지구의 자전과 공전은 각각 어떤 움직임일까? 천체 위치가 변해 보인다는 것은 어떤 뜻일까?'],
-      qLabel:['문항 1'],
-      rubric:[[4,'세 의미 정확, 예시까지 연결'],[3,'자전·공전 및 겉보기 위치 변화 의미 정확 (달성 기준)'],[2,'일부 의미만 정확'],[1,'핵심 의미 오류']],
-      crit:'자전·공전의 의미를 각각 정확히 진술하고 천체의 겉보기 위치 변화 의미를 설명한다.',
-      keys:[['자전',['자전']],['공전',['공전']],['천체 위치 변화',['위치','움직이는 것처럼','겉보기','변해 보']]] }
+      material:{ note:'두 모둠은 지구를 같은 각도만큼 돌리면 표시한 지점이 모두 밝아질 것으로 예상했어요. 그러나 A 모둠은 밝고 B 모둠은 어두웠어요.',
+        head:['조건','A 모둠','B 모둠'],
+        rows:[['빛 방향','3시 방향','3시 방향'],['관측 지점 시작 위치','12시(밝고 어두운 경계)','9시(어두운 쪽 가운데)'],['회전 방향·각도','시계 방향 45°','반시계 방향 45°'],['관찰 결과','1시 30분, 밝음','7시 30분, 어두움']],
+        read:'두 모둠은 지구를 같은 각도만큼 돌리면 표시한 지점이 모두 밝아질 거라고 예상했어. 그런데 A 모둠은 밝고 B 모둠은 어두웠어. 빛은 두 모둠 모두 3시 방향에서 비췄어. A 모둠은 관측 지점을 12시에서 시작해 시계 방향으로 45도 돌렸고, 1시 30분 위치에서 밝았어. B 모둠은 9시에서 시작해 반시계 방향으로 45도 돌렸고, 7시 30분 위치에서 어두웠어.' },
+      q:['두 모둠의 결과가 어떻게 달랐니? 결과와 관련된 조건 두 가지 이상을 기록과 연결해서 말해 줘.',
+         '이 차이에 대한 가능한 설명을 두 가지 말하고, 기록을 근거로 두 설명을 비교해 줘.',
+         '먼저 확인할 조건 하나와 같게 유지할 조건, 관찰할 결과를 말해 줘. 이제 계획대로 원판을 움직이고 결과를 기록지에 적어 줘.',
+         '직접 확인한 결과는 무엇이니? 처음 설명을 유지할지, 고칠지, 아직 판단하기 어려운지 말하고 그 이유를 관찰 기록에서 찾아 설명해 줘.'] }
 };
+// 공통 루브릭: 3점 = 팀 ABCD 교수목표의 성취 기준(D)
+const RUBRIC = [
+  { name:'관련 조건 찾기', rows:[[4,'관련 조건 3가지 이상을 기록과 연결하고, 각 조건이 결과에 어떤 영향을 줄 수 있는지 설명한다.'],[3,'불일치와 관련된 조건 2가지 이상을 기록과 연결해 찾는다.'],[2,'관련 조건을 1가지만 찾거나, 관계없는 조건을 함께 고른다.'],[1,'관련 조건을 찾지 못한다.']] },
+  { name:'설명·가설 비교', rows:[[4,'가능한 설명 2가지 이상을 기록에 근거해 비교하고, 먼저 확인할 설명과 그 까닭을 말한다.'],[3,'가능한 설명·가설 2가지 이상을 제시하고 비교한다.'],[2,'설명을 1가지만 제시하거나, 근거 없이 나열한다.'],[1,'가능한 설명을 제시하지 못한다.']] },
+  { name:'후속 탐구 계획·수행', rows:[[4,'조건 1개만 바꾸고 나머지 주요 조건을 모두 같게 유지하며, 관찰·측정할 결과와 반복까지 계획하고 그대로 수행·기록한다.'],[3,'조건 1개만 바꾸고 나머지 주요 조건 2가지 이상을 같게 유지한 후속 탐구를 계획·수행한다.'],[2,'바꿀 조건은 1개이나 같게 할 조건이나 관찰할 결과가 일부 빠진다.'],[1,'여러 조건을 동시에 바꾸거나 검증할 수 있는 계획이 없다.']] },
+  { name:'증거로 설명 수정·유지', rows:[[4,'자료 근거와 판단을 연결하고, 자료로 알 수 있는 범위(한계)까지 설명한다.'],[3,'자료를 근거로 설명을 수정하거나 유지한(또는 판단을 미룬) 이유를 1가지 이상 제시한다.'],[2,'판단은 했지만 자료 근거와의 연결이 불분명하다.'],[1,'자료 근거 없이 판단한다.']] }
+];
 const LV = { full:'충분히 설명함', partial:'충분히 설명하지 못함', remedial:'보충 필요' };
-// how a 4-point rubric score is shown with the three labels (3점 = 달성 기준 in the 3·4단원 rubrics)
+// 네 영역 모두 3점 이상 = 교수목표 도달(충분히 설명함), 1점 영역이 있으면 보충 필요, 그 밖은 충분히 설명하지 못함
+function overallLevel(sc){ if(!sc||sc.length<RUBRIC.length||sc.some(x=>!x)) return null; if(sc.every(x=>x>=3)) return 'full'; if(sc.some(x=>x===1)) return 'remedial'; return 'partial'; }
 const scoreLevel = s => s>=3?'full':(s===2?'partial':(s===1?'remedial':null));
 const MAX_SEC = 120;
-const MAX_B64 = 880*1024; // matches the server cap in api/voice.js
+const MAX_PART_B64 = 880*1024; // per recording; matches the server cap in api/voice.js
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
@@ -458,11 +498,16 @@ async function post(body){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({cls:cls()},body))});
   if(!r.ok){ let m='HTTP '+r.status; try{ m=(await r.json()).error||m; }catch(e){} throw new Error(m); }
 }
-async function getAudio(id){
-  if(net.ok){ const r=await fetch(`${API}?cls=${encodeURIComponent(cls())}&audio=${encodeURIComponent(id)}`,{cache:'no-store'}); if(!r.ok) throw new Error('녹음을 불러오지 못했어요'); return r.json(); }
-  const x=(store.get(K.local)||[]).find(x=>x.meta.id===id); if(!x) throw new Error('이 브라우저에 녹음이 없어요'); return Array.isArray(x.audio)?{mime:x.meta.mime,parts:x.audio}:{mime:x.meta.mime,data:x.audio};
+async function getAudioUrls(m){
+  const mime=m.mime||'audio/webm';
+  if(net.ok){
+    const get=async q=>{ const r=await fetch(`${API}?cls=${encodeURIComponent(cls())}&audio=${encodeURIComponent(m.id)}${q}`,{cache:'no-store'}); if(!r.ok) throw new Error('녹음을 불러오지 못했어요'); return r.json(); };
+    if(m.split){ const out=[]; for(let k=0;k<(m.parts||1);k++){ const a=await get('&k='+k); out.push(b64ToUrl({mime:a.mime||mime,data:a.data})); } return out; }
+    const a=await get(''); return (a.parts||[a.data]).map(d=>b64ToUrl({mime:a.mime||mime,data:d}));
+  }
+  const x=(store.get(K.local)||[]).find(x=>x.meta.id===m.id); if(!x) throw new Error('이 브라우저에 녹음이 없어요');
+  return (Array.isArray(x.audio)?x.audio:[x.audio]).map(d=>b64ToUrl({mime,data:d}));
 }
-function audioUrls(a){ return (a.parts||[a.data]).map(d=>b64ToUrl({mime:a.mime,data:d})); }
 function b64ToUrl(a){ const bin=atob(a.data); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([u],{type:a.mime||'audio/webm'})); }
 function sig(){ return items().map(m=>m.id+':'+(m.grade?m.grade.at:0)).join(); }
 async function tick(){
@@ -481,10 +526,10 @@ function renderSync(){
 }
 
 /* ================= STUDENT ================= */
-const R={ unit:null, stage:'pick', stream:null, mr:null, chunks:[], blob:null, url:null, mime:'', t0:0, sec:0, timer:null, raf:null, ctx:null, an:null, sr:null, text:'', interim:'', heard:false, sending:false, parts:[], qi:0 };
+const R={ unit:null, stage:'pick', stream:null, mr:null, chunks:[], blob:null, url:null, mime:'', t0:0, sec:0, timer:null, raf:null, ctx:null, an:null, sr:null, text:'', interim:'', heard:false, sending:false, parts:[], qi:0, choice:null };
 function stageIdx(){ return {pick:0, ready:1, rec:2, review:2, sent:3}[R.stage]??0; }
 function renderSteps(){
-  const st=[['01','단원 고르기','평가할 단원 선택'],['02','질문 듣기','Voice AI가 읽어 줘요'],['03','녹음하기','내 말로 설명해요'],['04','제출하기','선생님께 바로 저장']];
+  const st=[['01','단원 고르기'],['02','질문 듣기'],['03','녹음하기'],['04','제출하기']];
   const i=stageIdx(), sent=R.stage==='sent';
   $('#steps').innerHTML=st.map((s,k)=>`<div class="step ${k===i&&!sent?'on':''} ${k<i||sent?'done':''}"><span class="n">${s[0]}</span><b>${s[1]}</b></div>`).join('');
 }
@@ -507,37 +552,48 @@ function speak(text){
     speechSynthesis.speak(u); R.heard=true; return true;
   }catch(e){ return false; }
 }
+function followText(u,choice){ return u.followup&&choice?u.followup[choice]:''; }
+function choiceName(u,key){ const c=(u.choice||[]).find(x=>x[0]===key); return c?c[1]:''; }
 function questionSpeech(first){
   const u=UNITS[R.unit]; let t='';
   if(first&&R.qi===0) t+=u.intro+' ';
-  if(R.qi===0&&u.material) t+=u.material.read+' ';
+  if(R.qi===0) t+=u.material.read+' ';
+  if(R.qi===3&&u.followup) t+=followText(u,R.choice)+' ';
   return t+u.q[R.qi];
 }
 function materialHtml(u){
-  if(!u.material) return '';
   const m=u.material;
-  return `<p style="font-size:13.5px;margin:4px 0 6px">${esc(m.note)}</p><div class="table-wrap"><table class="mat"><thead><tr>${m.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<p style="font-size:14px;margin:8px 0 6px">${esc(m.note)}</p><div class="table-wrap"><table class="mat"><thead><tr>${m.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function followHtml(u,choice){
+  const t=followText(u,choice); if(!t) return '';
+  return `<div class="follow"><b>확인한 조건: ${esc(choiceName(u,choice))}</b><p>${esc(t)}</p></div>`;
+}
+function choiceHtml(u){
+  if(!u.choice||R.qi!==2) return '';
+  return `<div class="pill sm" style="margin:10px 0 6px">먼저 확인할 조건 고르기</div><div class="chips">${u.choice.map(([k,l])=>`<button type="button" class="chip" data-choice="${k}" aria-pressed="${R.choice===k}">${esc(l)}</button>`).join('')}</div>`;
 }
 function renderRec(){
   const p=$('#recPanel');
   if(!R.unit){ p.innerHTML=`<span class="pill">02 질문 듣기 · 03 녹음하기</span><div class="empty"><div class="ico">🎙️</div>위에서 단원을 먼저 골라 주세요.</div>`; return; }
   const u=UNITS[R.unit], n=u.q.length;
-  const head=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">${esc(u.skill)}</span>${n>1?`<span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(u.qLabel[R.qi])}</span>`:''}</div>
-    ${R.qi===0?materialHtml(u):''}
-    <div class="ai-bubble"><div class="who">VOICE AI${n>1?' · '+esc(u.qLabel[R.qi]):''}</div><div class="q">${esc(u.q[R.qi])}</div></div>`;
-  const done=R.parts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${R.parts.map((x,i)=>`<span class="pill sm" style="background:#EEF0CF;border-color:#D3D88E">✓ ${esc(u.qLabel[i])} 녹음 ${mmss(x.sec)}</span>`).join('')}</div>`:'';
+  const pills=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(QLABEL[R.qi])}</span></div>`;
+  const head=pills+`
+    ${materialHtml(u)}${R.qi===3?followHtml(u,R.choice):''}
+    <div class="ai-bubble"><div class="who">VOICE AI · ${esc(QLABEL[R.qi])}</div><div class="q">${esc(u.q[R.qi])}</div></div>${choiceHtml(u)}`;
+  const done=R.parts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${R.parts.map((x,i)=>`<span class="pill sm" style="background:#EEF0CF;border-color:#D3D88E">✓ ${i+1}. ${esc(QLABEL[i])} ${mmss(x.sec)}</span>`).join('')}</div>`:'';
   const mine=items().filter(m=>m.user===session.id && +m.unit===R.unit);
   const redo=mine.sort((a,b)=>b.at-a.at)[0]; const redoAsk=redo&&redo.grade&&redo.grade.redo;
   if(R.stage==='ready'){
     p.innerHTML=head+done+`<div class="controls"><button class="btn line" type="button" data-act="listen">🔊 질문 ${R.heard?'다시 ':''}듣기</button></div>
-      ${redoAsk?`<div class="notice">선생님이 이 문항을 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
+      ${redoAsk&&R.qi===0?`<div class="notice">선생님이 이 단원을 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
       <hr class="rule"><div class="controls"><button class="mic" type="button" data-act="start" aria-label="녹음 시작">녹음<br>시작</button>
       <div class="meter" id="meter">${'<i></i>'.repeat(28)}</div><div class="timer" id="timer">0:00</div></div>
       <p style="font-size:12.5px;margin:10px 0 0">처음 녹음할 때 브라우저가 마이크 사용을 물어보면 <b>허용</b>을 눌러 주세요.</p>`;
   } else if(R.stage==='rec'){
     p.innerHTML=head+`<div class="controls"><button class="mic rec" type="button" data-act="stop" aria-label="녹음 멈추기">멈추기</button>
       <div class="meter" id="meter">${'<i></i>'.repeat(28)}</div><div class="timer" id="timer">${mmss(R.sec)}</div></div>
-      <hr class="rule"><div class="pill sm" style="margin-bottom:6px">자동 받아쓰기 (선생님 확인용)</div>
+      <hr class="rule"><div class="pill sm" style="margin-bottom:6px">자동 받아쓰기</div>
       <div class="transcript ${R.text||R.interim?'':'empty'}" id="trans">${esc(R.text+R.interim)||(R.sr?'말하는 내용이 여기에 적혀요…':'이 브라우저는 자동 받아쓰기를 지원하지 않아요. 녹음은 그대로 저장돼요.')}</div>`;
   } else if(R.stage==='review'){
     const last=R.qi===n-1;
@@ -545,22 +601,28 @@ function renderRec(){
       <div class="pill sm" style="margin:6px 0">자동 받아쓰기</div>
       <div class="transcript ${R.text?'':'empty'}">${esc(R.text)||'받아쓴 내용이 없어요. 선생님이 녹음을 직접 들어요.'}</div>
       <hr class="rule"><div class="controls"><button class="btn line" type="button" data-act="again">↺ 다시 녹음</button>
-      ${last?`<button class="btn y" type="button" data-act="send" ${R.sending?'disabled':''} style="flex:1">${R.sending?'저장하는 중…':(n>1?'두 답변 제출하기':'제출하기')}</button>`
+      ${last?`<button class="btn y" type="button" data-act="send" ${R.sending?'disabled':''} style="flex:1">${R.sending?'저장하는 중…':'네 답변 제출하기'}</button>`
             :`<button class="btn y" type="button" data-act="next" style="flex:1">다음 질문 듣기 →</button>`}</div>`;
   } else if(R.stage==='sent'){
-    p.innerHTML=head.split('\n')[0]+`<div class="done-card"><div class="big2">제출 완료!</div>
+    p.innerHTML=pills.replace(/<span class="pill out sm">.*?<\/span>/,'')+`<div class="done-card"><div class="big2">제출 완료!</div>
       <p>${net.ok?'녹음이 선생님 대시보드에 바로 저장됐어요.':'녹음을 이 기기에 저장했어요. (공유 저장소에 연결되지 않았어요)'}<br>선생님이 듣고 판정하면 오른쪽 <b>내 제출 기록</b>에 결과가 보여요.</p>
       <button class="btn line" type="button" data-act="new">다른 단원 고르기</button></div>`;
   }
 }
 $('#recPanel').addEventListener('click',e=>{
+  const c=e.target.closest('[data-choice]');
+  if(c){ R.choice=c.dataset.choice; renderRec(); return; }
   const b=e.target.closest('[data-act]'); if(!b) return;
   const a=b.dataset.act;
   if(a==='listen'){ if(!speak(questionSpeech(false))) toast('이 브라우저는 읽어 주기를 지원하지 않아요. 화면의 질문을 읽어 주세요.'); renderRec(); }
   if(a==='start') startRec();
   if(a==='stop') stopRec();
   if(a==='again'){ resetRecorder(); R.stage='ready'; renderStudent(); }
-  if(a==='next'){ keepPart(); R.qi++; R.stage='ready'; R.heard=false; renderStudent(); speak(questionSpeech(false)); }
+  if(a==='next'){
+    const u=UNITS[R.unit];
+    if(u.choice&&R.qi===2&&!R.choice){ toast('먼저 확인할 조건을 하나 골라 주세요.'); return; }
+    keepPart(); R.qi++; R.stage='ready'; R.heard=false; renderStudent(); speak(questionSpeech(false));
+  }
   if(a==='send') sendRec();
   if(a==='new'){ resetRecorder(true); renderStudent(); window.scrollTo({top:0,behavior:'smooth'}); }
 });
@@ -610,33 +672,42 @@ function resetRecorder(hard){
   stopStream(); if(R.url&&!R.parts.some(x=>x.url===R.url)) URL.revokeObjectURL(R.url);
   Object.assign(R,{mr:null,chunks:[],blob:null,url:null,sec:0,text:'',interim:'',sending:false});
   try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
-  if(hard){ R.parts.forEach(x=>{ try{ URL.revokeObjectURL(x.url); }catch(e){} }); R.parts=[]; R.qi=0; R.unit=null; R.stage='pick'; }
+  if(hard){ R.parts.forEach(x=>{ try{ URL.revokeObjectURL(x.url); }catch(e){} }); R.parts=[]; R.qi=0; R.choice=null; R.unit=null; R.stage='pick'; }
 }
 function blobToB64(blob){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(blob); }); }
 function keepPart(){ if(R.blob) R.parts.push({blob:R.blob,url:R.url,sec:R.sec,text:R.text}); R.blob=null; R.url=null; R.sec=0; R.text=''; }
 async function sendRec(){
   if(!R.blob||R.sending) return;
-  const u=UNITS[R.unit];
   R.sending=true; renderRec();
   const parts=R.parts.concat([{blob:R.blob,url:R.url,sec:R.sec,text:R.text}]);
   const audio=await Promise.all(parts.map(x=>blobToB64(x.blob)));
-  if(audio.join('').length>MAX_B64){ toast('녹음이 너무 길어요. 조금 짧게 다시 녹음해 주세요.'); R.sending=false; renderRec(); return; }
+  if(audio.some(a=>a.length>MAX_PART_B64)){ toast('녹음 하나가 너무 길어요. 조금 짧게 다시 녹음해 주세요.'); R.sending=false; renderRec(); return; }
   const prev=items().filter(m=>m.user===session.id&&+m.unit===R.unit).length;
-  const transcript=parts.length>1?parts.map((x,i)=>`[${u.qLabel[i]}] ${x.text||'(받아쓰기 없음)'}`).join('\n'):parts[0].text;
-  const meta={id:uid(),user:session.id,group:session.group||0,unit:R.unit,item:u.qLabel.join('+'),transcript,duration:Math.round(parts.reduce((a,x)=>a+x.sec,0)),mime:R.mime,parts:parts.length,attempt:prev+1,at:Date.now()};
-  const body=audio.length>1?audio:audio[0];
+  const transcript=parts.map((x,i)=>`[${i+1}. ${QLABEL[i]}] ${x.text||'(받아쓰기 없음)'}`).join('\n');
+  const meta={id:uid(),user:session.id,group:session.group||0,unit:R.unit,item:'inquiry',choice:R.choice||'',transcript,duration:Math.round(parts.reduce((a,x)=>a+x.sec,0)),mime:R.mime,parts:parts.length,split:true,attempt:prev+1,at:Date.now()};
   let ok=false;
-  if(net.ok){ try{ await post({type:'submit',meta,audio:body}); ok=true; net.items.push(meta); }catch(e){ toast('저장에 실패했어요: '+e.message+' 잠시 뒤 다시 제출해 주세요.'); R.sending=false; renderRec(); return; } }
-  if(!ok){ const L=store.get(K.local)||[]; L.push({cls:cls(),meta,audio:body}); while(JSON.stringify(L).length>4e6&&L.length>1) L.shift(); store.set(K.local,L); }
+  if(net.ok){
+    try{
+      for(let k=0;k<audio.length;k++) await post({type:'audio',id:meta.id,k,mime:meta.mime,data:audio[k]});
+      await post({type:'submit',meta}); ok=true; net.items.push(meta);
+    }catch(e){ toast('저장에 실패했어요: '+e.message+' 잠시 뒤 다시 제출해 주세요.'); R.sending=false; renderRec(); return; }
+  }
+  if(!ok){ const L=store.get(K.local)||[]; L.push({cls:cls(),meta,audio}); while(JSON.stringify(L).length>4e6&&L.length>1) L.shift(); store.set(K.local,L); }
   R.sending=false; R.stage='sent'; renderStudent();
   toast(net.ok?'제출했어요. 선생님 대시보드에 저장됐어요.':'이 기기에 저장했어요.');
+}
+function gradeBadge(g){
+  if(g&&g.redo) return '<span class="lv redo">재응답 요청</span>';
+  if(!g||!g.level) return '<span class="lv none">판정 대기</span>';
+  const tot=Array.isArray(g.scores)&&g.scores.length?g.scores.reduce((a,b)=>a+b,0)+'/'+(RUBRIC.length*4)+' · ':(g.score?g.score+'점 · ':'');
+  return `<span class="lv ${g.level}">${tot}${LV[g.level]}</span>`;
 }
 function renderMine(){
   if(!session) return;
   const mine=items().filter(m=>m.user===session.id).sort((a,b)=>b.at-a.at);
   $('#myList').innerHTML = mine.length ? mine.slice(0,8).map(m=>{
-    const g=m.grade, lv=g&&g.redo?'<span class="lv redo">재응답 요청</span>':(g&&g.level?`<span class="lv ${g.level}">${g.score?g.score+'점 · ':''}${LV[g.level]}</span>`:'<span class="lv none">판정 대기</span>');
-    return `<li><div class="t"><b>${m.unit}단원 ${esc(UNITS[m.unit]?UNITS[m.unit].name:'')} · ${m.attempt}번째</b><small>${fmtTime(m.at)} · ${mmss(m.duration)}</small></div>${lv}
+    const g=m.grade;
+    return `<li><div class="t"><b>${m.unit}단원 ${esc(UNITS[m.unit]?UNITS[m.unit].name:'')} · ${m.attempt}번째</b><small>${fmtTime(m.at)} · ${mmss(m.duration)}</small></div>${gradeBadge(g)}
       ${g&&g.comment?`<div class="fb">선생님: ${esc(g.comment)}</div>`:''}</li>`;
   }).join('') : `<li><small>아직 제출한 녹음이 없어요.</small></li>`;
 }
@@ -644,16 +715,6 @@ function renderMine(){
 /* ================= TEACHER ================= */
 let sel=null, fUnit='all', fStatus='all', audioCache={}, draft=null;
 function statusOf(m){ const g=m.grade; if(!g||(!g.level&&!g.redo)) return 'wait'; if(g.redo) return 'redo'; return g.level; }
-function provisional(m){
-  // reference only: counts which key terms of the design doc are mentioned in the transcript (3·4단원)
-  const u=UNITS[m.unit]; if(!u||!u.keys) return null;
-  const t=(m.transcript||'').replace(/\s+/g,' ');
-  const hits=u.keys.map(k=>k[1].some(w=>t.includes(w)));
-  if(!t) return {hits, score:null, level:null};
-  const c=hits.filter(Boolean).length, need=m.unit===3?5:u.keys.length;
-  const score=c>=need?3:(c>0?2:1);
-  return {hits, score, level:scoreLevel(score)};
-}
 function renderTeacher(fromPoll){
   const isT=session&&session.role==='teacher';
   $('#tLocked').classList.toggle('hidden',isT); $('#tBody').classList.toggle('hidden',!isT);
@@ -662,29 +723,25 @@ function renderTeacher(fromPoll){
   const all=items();
   const inUnit=all.filter(m=>fUnit==='all'||+m.unit===+fUnit);
   const c=k=>inUnit.filter(m=>statusOf(m)===k).length;
-  const students=new Set(inUnit.map(m=>m.user)).size;
   $('#stats').innerHTML=[
-    ['제출된 녹음',inUnit.length,'건',`학생 ${students}명`],
-    ['판정 대기',c('wait'),'건','아직 듣지 않은 녹음'],
-    ['충분히 설명함',c('full'),'건','달성 기준 충족'],
-    ['보충 필요',c('remedial')+c('partial'),'건',`충분히 설명하지 못함 ${c('partial')} · 보충 필요 ${c('remedial')}`]
+    ['제출된 녹음',inUnit.length,'건'],
+    ['판정 대기',c('wait'),'건'],
+    ['충분히 설명함',c('full'),'건'],
+    ['보충 필요',c('remedial')+c('partial'),'건']
   ].map(s=>`<div class="stat"><span class="pill wide">${s[0]}</span><div class="num">${s[1]}<small>${s[2]}</small></div></div>`).join('');
 
-  $('#critBox').innerHTML=Object.entries(UNITS).filter(([k])=>fUnit==='all'||k===String(fUnit)).map(([k,u])=>`<div class="crit-unit"><h3>${k}단원 ${esc(u.name)}</h3>
-    <p><b>달성 기준</b> ${esc(u.crit)}</p>
-    ${u.rubric?`<table class="crit">${u.rubric.map(([sc,t])=>`<tr><td><span class="lv ${scoreLevel(sc)}">${sc}점</span></td><td>${esc(t)}</td></tr>`).join('')}</table>`:''}</div>`).join('');
+  $('#critBox').innerHTML=`<div class="table-wrap"><table class="rub"><thead><tr><th>영역</th><th>4점</th><th>3점 (교수목표 기준)</th><th>2점</th><th>1점</th></tr></thead><tbody>${RUBRIC.map(r=>`<tr><th>${esc(r.name)}</th>${r.rows.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="rule-note"><span class="lv full">충분히 설명함</span> 네 영역 모두 3점 이상 &nbsp; <span class="lv partial">충분히 설명하지 못함</span> 2점 영역이 있음 &nbsp; <span class="lv remedial">보충 필요</span> 1점 영역이 있음</p>`;
   $('#fUnit').innerHTML=`<option value="all">전체 단원</option>`+Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${String(fUnit)===k?'selected':''}>${k}단원 ${u.name}</option>`).join('');
   const F=[['all','전체'],['wait','판정 대기'],['full','충분히 설명함'],['partial','충분히 설명하지 못함'],['remedial','보충 필요'],['redo','재응답 요청']];
   $('#fStatus').innerHTML=F.map(f=>`<button type="button" class="chip" data-st="${f[0]}" aria-pressed="${fStatus===f[0]}">${f[1]}</button>`).join('');
 
   const list=inUnit.filter(m=>fStatus==='all'||statusOf(m)===fStatus).sort((a,b)=>b.at-a.at);
-  $('#subTable').innerHTML = list.length ? `<table class="sub"><thead><tr><th>학생</th><th>단원</th><th>제출</th><th>길이</th><th>AI 잠정</th><th>교사 판정</th></tr></thead><tbody>`+
-    list.map(m=>{ const p=provisional(m), st=statusOf(m);
-      return `<tr data-id="${esc(m.id)}" class="${sel===m.id?'sel':''}"><td>${st==='wait'?'<span class="new"></span>':''}<b>${esc(m.user)}</b><br><small style="color:var(--y)">${m.group?m.group+'모둠':''} · ${m.attempt}번째</small></td>
-      <td>${m.unit}단원</td><td>${ago(m.at)}</td><td>${mmss(m.duration)}</td>
-      <td>${p&&p.level?`<span class="lv ${p.level}" style="opacity:.8">${p.score}점 · ${LV[p.level]}</span>`:(p?'<small>전사 없음</small>':'<small>—</small>')}</td>
-      <td>${st==='wait'?'<span class="lv none">판정 대기</span>':(st==='redo'?'<span class="lv redo">재응답 요청</span>':`<span class="lv ${st}">${m.grade&&m.grade.score?m.grade.score+'점 · ':''}${LV[st]}</span>`)}</td></tr>`; }).join('')+`</tbody></table>`
-    : `<div class="empty"><div class="ico">🎧</div><b style="color:var(--w)">아직 제출된 녹음이 없어요.</b><br><small>학생이 ${esc(cls())}으로 로그인해 녹음을 제출하면 여기에 바로 나타나요.</small></div>`;
+  $('#subTable').innerHTML = list.length ? `<table class="sub"><thead><tr><th>학생</th><th>단원</th><th>제출</th><th>길이</th><th>교사 판정</th></tr></thead><tbody>`+
+    list.map(m=>{ const st=statusOf(m);
+      return `<tr data-id="${esc(m.id)}" class="${sel===m.id?'sel':''}"><td>${st==='wait'?'<span class="new"></span>':''}<b>${esc(m.user)}</b><br><small>${m.group?m.group+'모둠 · ':''}${m.attempt}번째</small></td>
+      <td>${m.unit}단원</td><td>${ago(m.at)}</td><td>${mmss(m.duration)}</td><td>${gradeBadge(m.grade)}</td></tr>`; }).join('')+`</tbody></table>`
+    : `<div class="empty"><div class="ico">🎧</div><b>아직 제출된 녹음이 없어요.</b></div>`;
   // a poll that only brought other students' recordings must not rebuild the open grade panel (audio, typing)
   if(!fromPoll||gradeSig()!==lastGradeSig) renderGrade();
 }
@@ -694,53 +751,58 @@ $('#subTable').addEventListener('click',e=>{ const r=e.target.closest('tr[data-i
 
 let lastGradeSig='';
 function gradeSig(){ const m=items().find(x=>x.id===sel); return sel+':'+(m?((m.grade&&m.grade.at)||0):'x'); }
+function splitTranscript(m){
+  // "[1. 라벨] text" lines -> array by question
+  const out=[]; String(m.transcript||'').split('\n').forEach(line=>{ const mm=line.match(/^\[(\d+)\.[^\]]*\]\s?(.*)$/); if(mm) out[+mm[1]-1]=mm[2]; });
+  return out;
+}
 function renderGrade(){
   lastGradeSig=gradeSig();
   const p=$('#gradePanel'); const m=items().find(x=>x.id===sel);
   if(!m){ p.innerHTML=`<span class="pill">녹음 듣고 판정하기</span><div class="empty"><div class="ico">👈</div>왼쪽 목록에서 녹음을 고르세요.</div>`; return; }
-  const u=UNITS[m.unit], pv=provisional(m), g=m.grade||{};
-  if(!draft||draft.id!==m.id) draft={id:m.id, score:g.score||null, level:g.level||null, checks:(g.checks&&g.checks.length?g.checks:(pv?pv.hits:[])).slice(), comment:g.comment||'', redo:!!g.redo};
-  const a=audioCache[m.id];
-  const audios=a&&a.urls?a.urls.map((url,i)=>`${a.urls.length>1?`<div class="pill sm" style="margin-top:6px">${esc(u.qLabel[i]||('답변 '+(i+1)))}</div>`:''}<audio controls src="${url}"></audio>`).join(''):
-    `<button class="btn y block" type="button" data-g="play" ${a&&a.loading?'disabled':''}>${a&&a.loading?'녹음 불러오는 중…':(a&&a.err?'다시 시도: '+esc(a.err):'▶ 녹음 불러와 듣기 ('+mmss(m.duration)+')')}</button>`;
-  const lvBtns=u.rubric
-    ? u.rubric.map(([sc,t])=>{ const L=scoreLevel(sc); return `<button type="button" class="lvbtn" data-sc="${sc}" aria-pressed="${draft.score===sc&&!draft.redo}"><i class="sc">${sc}점</i><div><b>${LV[L]}</b><span>${esc(t)}</span></div></button>`; }).join('')
-    : `<button type="button" class="lvbtn" data-lv="full" aria-pressed="${draft.level==='full'&&!draft.redo}"><i>🟢</i><div><b>충분히 설명함</b><span>달성 기준 충족: ${esc(u.crit)}</span></div></button>
-       <button type="button" class="lvbtn" data-lv="partial" aria-pressed="${draft.level==='partial'&&!draft.redo}"><i>🟠</i><div><b>충분히 설명하지 못함</b><span>달성 기준에 일부만 도달 (설계안에 단계별 기준 없음, 교사 판단)</span></div></button>
-       <button type="button" class="lvbtn" data-lv="remedial" aria-pressed="${draft.level==='remedial'&&!draft.redo}"><i>🔴</i><div><b>보충 필요</b><span>달성 기준에 도달하지 못함 (설계안에 단계별 기준 없음, 교사 판단)</span></div></button>`;
+  const u=UNITS[m.unit], g=m.grade||{};
+  if(!u){ p.innerHTML='<div class="empty">알 수 없는 단원이에요.</div>'; return; }
+  if(!draft||draft.id!==m.id) draft={id:m.id, scores:(Array.isArray(g.scores)?g.scores:[]).slice(0,RUBRIC.length), comment:g.comment||'', redo:!!g.redo};
+  const a=audioCache[m.id], tr=splitTranscript(m), level=overallLevel(draft.scores);
+  const loadBtn=`<button class="btn y block" type="button" data-g="play" ${a&&a.loading?'disabled':''}>${a&&a.loading?'녹음 불러오는 중…':(a&&a.err?'다시 시도: '+esc(a.err):'▶ 녹음 불러오기 ('+mmss(m.duration)+')')}</button>`;
+  const qBlocks=u.q.map((q,i)=>`<div class="qa"><div class="ai-bubble"><div class="who">${i+1}. ${esc(QLABEL[i])}</div><div class="q" style="font-size:15px">${esc(q)}</div></div>
+      ${i===2&&m.choice?`<p style="font-size:13.5px;margin:0 0 6px"><b>고른 조건:</b> ${esc(choiceName(u,m.choice))}</p>`:''}
+      ${i===3&&m.choice?followHtml(u,m.choice):''}
+      ${a&&a.urls&&a.urls[i]?`<audio controls src="${a.urls[i]}"></audio>`:''}
+      ${tr[i]!==undefined?`<div class="transcript ${tr[i]&&tr[i]!=='(받아쓰기 없음)'?'':'empty'}">${esc(tr[i])}</div>`:''}</div>`).join('');
+  const rub=RUBRIC.map((r,i)=>{ const s=draft.scores[i]; const row=r.rows.find(x=>x[0]===s);
+    return `<div class="rubrow"><div class="rh"><b>${esc(r.name)}</b><span class="scbtns">${[4,3,2,1].map(v=>`<button type="button" class="scb" data-ri="${i}" data-sv="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</span></div>
+      <p>${row?esc(row[1]):'3점 기준: '+esc(r.rows[1][1])}</p></div>`; }).join('');
+  const total=draft.scores.filter(Boolean).reduce((x,y)=>x+y,0);
   p.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(m.user)}</span><span class="pill out sm">${m.unit}단원 ${esc(u.name)} · ${m.attempt}번째 · ${fmtTime(m.at)}</span></div>
     ${materialHtml(u)}
-    ${u.q.map((q,i)=>`<div class="ai-bubble"><div class="who">VOICE AI ${esc(u.qLabel[i])} · ${esc(u.skill)}</div><div class="q" style="font-size:15px">${esc(q)}</div></div>`).join('')}
-    ${audios}
-    <div class="pill sm" style="margin:10px 0 6px">자동 받아쓰기</div>
-    <div class="transcript ${m.transcript?'':'empty'}">${esc(m.transcript)||'받아쓴 내용이 없어요. 녹음을 들어 주세요.'}</div>
+    ${a&&a.urls?'':loadBtn}
+    ${qBlocks}
     <hr class="rule">
-    <div class="pill sm">채점 기준</div>
-    <p style="font-size:13px;margin:6px 0 0"><b>달성 기준:</b> ${esc(u.crit)}</p>
-    ${u.keys?`<div class="checks2">${u.keys.map((k,i)=>`<label class="${pv&&pv.hits[i]?'hit':''}"><input type="checkbox" data-ck="${i}" ${draft.checks[i]?'checked':''}> ${esc(k[0])}</label>`).join('')}</div>`:''}
-    ${pv&&pv.level?`<p style="font-size:12.5px;margin:6px 0 0">AI 잠정 채점: <span class="lv ${pv.level}">${pv.score}점 · ${LV[pv.level]}</span></p>`:''}
-    <div class="levels">${lvBtns}</div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--olive)"> 전사가 불명확하거나 기기 오류라 <b>재응답 요청</b>하기 (학생 화면에 안내돼요)</label>
+    <div class="pill sm">루브릭 채점</div>
+    <div class="rub-list">${rub}</div>
+    <div class="result">합계 <b>${total}/${RUBRIC.length*4}</b> ${level&&!draft.redo?`<span class="lv ${level}">${LV[level]}</span>`:'<span class="lv none">네 영역을 모두 채점하세요</span>'}</div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--olive)"> 전사가 불명확하거나 기기 오류라 <b>재응답 요청</b>하기</label>
     <div class="pill sm" style="margin-bottom:6px">학생에게 줄 피드백 (선택)</div>
-    <textarea id="cmt" placeholder="구체적인 탐구 행동을 짚어 주세요. 학생 간 비교는 하지 않아요.">${esc(draft.comment)}</textarea>
+    <textarea id="cmt" placeholder="구체적인 탐구 행동을 짚어 주세요.">${esc(draft.comment)}</textarea>
     <div class="controls" style="margin-top:12px"><button class="btn y" type="button" data-g="save" style="flex:1">판정 저장</button><button class="btn line sm" type="button" data-g="del">녹음 삭제</button></div>
     ${g.at?`<p style="font-size:12px;margin:8px 0 0">마지막 저장: ${fmtTime(g.at)} · ${esc(g.by||'')}</p>`:''}`;
 }
 $('#gradePanel').addEventListener('click',async e=>{
   const m=items().find(x=>x.id===sel); if(!m) return;
   const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.lv){ draft.level=b.dataset.lv; draft.score=null; draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
-  if(b.dataset.sc){ draft.score=+b.dataset.sc; draft.level=scoreLevel(draft.score); draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
+  if(b.dataset.ri!==undefined){ draft.scores[+b.dataset.ri]=+b.dataset.sv; draft.redo=false; draft.comment=$('#cmt').value; renderGrade(); return; }
   if(b.dataset.g==='play'){
     audioCache[m.id]={loading:true}; renderGrade();
-    try{ const a=await getAudio(m.id); audioCache[m.id]={urls:audioUrls(a)}; }catch(err){ audioCache[m.id]={err:err.message}; }
-    if(sel===m.id){ draft.comment=($('#cmt')||{}).value??draft.comment; renderGrade(); const au=$('#gradePanel audio'); if(au) au.play().catch(()=>{}); }
+    try{ audioCache[m.id]={urls:await getAudioUrls(m)}; }catch(err){ audioCache[m.id]={err:err.message}; }
+    if(sel===m.id){ draft.comment=($('#cmt')||{}).value??draft.comment; renderGrade(); }
     return;
   }
   if(b.dataset.g==='save'){
     draft.comment=$('#cmt').value; draft.redo=$('#redoBox').checked;
-    if(!draft.level&&!draft.redo){ toast('판정을 고르거나 재응답 요청을 체크해 주세요.'); return; }
-    const grade={level:draft.redo?null:draft.level, score:draft.redo?null:draft.score, checks:draft.checks, comment:draft.comment, redo:draft.redo, by:session.id};
+    const level=overallLevel(draft.scores);
+    if(!level&&!draft.redo){ toast('네 영역을 모두 채점하거나 재응답 요청을 체크해 주세요.'); return; }
+    const grade={level:draft.redo?null:level, scores:draft.redo?[]:draft.scores.slice(), comment:draft.comment, redo:draft.redo, by:session.id};
     try{
       if(net.ok) await post({type:'grade',id:m.id,grade});
       else { const L=store.get(K.local)||[]; const x=L.find(x=>x.meta.id===m.id); if(x){ x.meta.grade=Object.assign({},grade,{at:Date.now()}); store.set(K.local,L); } }
@@ -752,14 +814,13 @@ $('#gradePanel').addEventListener('click',async e=>{
   if(b.dataset.g==='del'){
     if(b.dataset.armed!=='1'){ b.dataset.armed='1'; b.textContent='한 번 더 누르면 삭제'; setTimeout(()=>{ if(b.isConnected){ b.dataset.armed=''; b.textContent='녹음 삭제'; } },3000); return; }
     try{
-      if(net.ok){ await post({type:'delete',id:m.id}); net.items=net.items.filter(x=>x.id!==m.id); }
+      if(net.ok){ await post({type:'delete',id:m.id,parts:m.parts||1}); net.items=net.items.filter(x=>x.id!==m.id); }
       else store.set(K.local,(store.get(K.local)||[]).filter(x=>x.meta.id!==m.id));
       sel=null; draft=null; toast('녹음을 삭제했어요.'); renderTeacher();
     }catch(err){ toast('삭제 실패: '+err.message); }
   }
 });
 $('#gradePanel').addEventListener('change',e=>{
-  if(e.target.dataset.ck!==undefined){ draft.checks[+e.target.dataset.ck]=e.target.checked; }
   if(e.target.id==='redoBox'){ draft.redo=e.target.checked; draft.comment=$('#cmt').value; renderGrade(); }
 });
 $('#gradePanel').addEventListener('input',e=>{ if(e.target.id==='cmt') draft.comment=e.target.value; });
