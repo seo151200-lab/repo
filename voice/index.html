@@ -204,6 +204,7 @@ table.mat tbody th{color:var(--ink-2);font-weight:700}
 .sync i{width:10px;height:10px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 4px rgba(168,174,69,.25);flex:none}
 .sync.off{background:#FDEBD0;border:1.5px solid #F1C98C;color:var(--ink);padding:10px 14px;border-radius:12px}
 .sync.off i{background:var(--red);box-shadow:none}
+.sents{margin:8px 0 10px;padding-left:22px;font-size:14.5px;line-height:1.7}
 .follow{background:#F6F8E6;border:1.5px solid #DDE1A8;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:14px}
 .follow p{margin:4px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
@@ -370,10 +371,10 @@ const QLABEL = ['관련 조건 찾기','설명·가설 비교','후속 탐구','
 const UNITS = {
   1:{ name:'산과 염기', goal:'Goal 1',
       // 1단원 설계안 7. 평가 루브릭
-      urub:[['조건 비교',['두 조건의 차이를 기록으로 설명하고 관련성을 판단','두 조건과 기록을 정확히 대응','한 조건만 대응','조건을 찾지 못함']],
-            ['가설 설정',['서로 다른 두 설명과 확인 우선순위의 근거 제시','가능한 설명 두 가지 제시','설명 한 가지 제시','설명 없음']],
-            ['실험 수행',['한 조건 변경과 주요 조건 유지, 반복 관찰까지 수행','한 조건 변경과 주요 조건 두 가지 이상 유지, 관찰 기록','조건 유지나 기록 일부 누락','두 조건 이상을 동시에 변경']],
-            ['증거 기반 설명',['근거와 판단을 연결하고 증거 범위까지 설명','관찰 근거 하나를 판단과 연결','근거와 판단의 연결이 불분명','관찰 근거 없음']]],
+      urub:[['조건 비교 (1.4)',['두 조건의 차이를 기록으로 설명하고 관련성을 판단','두 조건과 기록을 정확히 대응','한 조건만 대응','조건을 찾지 못함']],
+            ['가설 설정 (1.4)',['서로 다른 두 설명과 확인 우선순위의 근거 제시','가능한 설명 두 가지 제시','설명 한 가지 제시','설명 없음']],
+            ['실험 수행 (1.5)',['한 조건 변경과 주요 조건 유지, 반복 관찰까지 수행','한 조건 변경과 주요 조건 두 가지 이상 유지, 관찰 기록','조건 유지나 기록 일부 누락','두 조건 이상을 동시에 변경']],
+            ['증거 기반 설명 (1.5)',['근거와 판단을 연결하고 증거 범위까지 설명','관찰 근거 하나를 판단과 연결','근거와 판단의 연결이 불분명','관찰 근거 없음']]],
       intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
       material:{ note:'두 모둠은 같은 종류의 비눗물과 붉은 양배추 지시약을 쓰면 색이 비슷할 것으로 예상했어요.',
         head:['조건','A모둠','B모둠'],
@@ -387,9 +388,13 @@ const UNITS = {
       followup:{ conc:'용액을 각각 10mL로 맞추고 지시약을 3방울씩 넣었다. 같은 흰 배경에서 두 번 모두 묽힌 쪽이 더 연하게 보였다.',
                  drops:'같은 진하기의 비눗물을 10mL씩 담고 지시약을 3방울과 5방울 넣었다. 같은 흰 배경에서 두 번 모두 뚜렷한 색 차이를 구별하기 어려웠다.' } },
   2:{ name:'물체의 운동', goal:'Goal 2',
-      // 2단원 설계안 7.1 탐구 루브릭
+      // 2단원 설계안 문항 2(2.3): 설계안의 기록 문장 10개는 파일에 없어, 기록표와 설계안 예시 문장으로 6개 구성
+      pre:{ label:'불일치 인식', q:'아래 문장을 하나씩 보면서 실제로 잰 것(측정 결과)인지, 생각한 것(해석)인지 나누고 그렇게 나눈 까닭을 말해 줘. 그리고 예상과 다른 점을 “왜 ~했을까?” 질문으로 하나 말해 줘.',
+            items:['1모둠은 2m를 2.0초에 갔다.','2모둠 자동차는 태엽이 약하다.','2모둠은 자동차가 멈춘 뒤 초시계를 눌렀다.','초시계가 고장 났다.','2모둠은 3m를 4.0초에 갔다.','1모둠은 결승선을 통과할 때 초시계를 눌렀다.'] },
+      // 2단원 설계안 7.1 탐구 루브릭 (불일치 인식은 공통 네 영역 밖의 단원 추가 영역)
+      xrub:[['불일치 인식 (2.3)',['측정 결과와 해석을 정확히 구분하고 불일치를 “왜 ~했을까?” 탐구 질문으로 씀','구분은 정확하나 탐구 질문이 모호함','구분 오류가 있고 질문이 결과를 되풀이함','“실험을 잘못했다”로 끝남']]],
       urub:[['조건·변인 점검 (2.4)',['관련 조건·측정 요인 3개 이상을 찾고 관계없는 조건을 뺌','관련 조건 2개를 찾음','1개만 찾거나 관계없는 조건을 포함함','바꾼 조건 외의 조건을 찾지 못함']],
-            ['설명·가설 비교 (2.2·2.4)',['가능한 설명 2개 이상을 기록에 근거해 비교함','설명 2개, 근거가 일부 부족함','설명 1개 또는 근거 없음','설명이 없음']],
+            ['설명·가설 비교 (2.4)',['가능한 설명 2개 이상을 기록에 근거해 비교함','설명 2개, 근거가 일부 부족함','설명 1개 또는 근거 없음','설명이 없음']],
             ['후속 탐구 (2.5)',['한 요인만 고정하고 나머지를 같게 유지하며 측정·반복을 명시함','같게 할 조건 1개 누락','2개 이상 누락','여러 조건을 동시에 바꿈']],
             ['증거로 정당화 (2.5)',['주장·증거·추론이 모두 있고 자료와 일치하며 수정·유지 이유를 듦','세 요소는 있으나 연결이 약함','하나가 빠짐','자료와 관계없는 설명']]],
       intro:'안녕! 오늘은 태엽 자동차 두 모둠의 기록을 보고 네 생각을 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
@@ -403,10 +408,10 @@ const UNITS = {
          '3번 잰 값을 보고, 처음 두 모둠의 차이가 무엇 때문이었는지 말해 줘. 처음 생각을 그대로 둘지, 고칠지와 그 까닭도 말해 줘.'] },
   3:{ name:'식물의 구조와 기능', goal:'Goal 3',
       // 3단원 설계안 7. 구술평가 루브릭 (3.4·3.5)
-      urub:[['3.4 조건 분석',['모둠 간 관련 조건 2개 이상과 기록 연결, 영향 설명','관련 조건 2개를 기록과 연결 비교','1개 조건만 연결','관련 조건을 찾지 못함']],
-            ['3.5 추가 관찰 계획',['가능한 설명 2개 이상, 바꿀 조건 1개·같게 할 조건 완전 계획','설명 2개, 바꿀 조건 1개, 같게 할 조건 2개 이상 명시','설명·조건·관찰 항목 일부 누락','검증 가능한 계획 없음']],
-            ['3.5 추가 관찰 수행',['통제 조건 준수, 추가 관찰 정확 기록 및 반복 확인','바꿀 조건 1개·같게 할 조건 2개 준수, 결과 비교 기록','일부 조건 및 관찰 기록 누락','여러 조건 동시 변경 또는 수행 불충분']],
-            ['3.5 증거 정당화',['관찰 증거와 처음 설명 판단 연결, 증거 범위까지 설명','관찰 근거 1개 이상과 수정/유지 판단 연결','근거 연결이 불분명','관찰 근거 없이 판단']]],
+      urub:[['조건 분석 (3.4)',['모둠 간 관련 조건 2개 이상과 기록 연결, 영향 설명','관련 조건 2개를 기록과 연결 비교','1개 조건만 연결','관련 조건을 찾지 못함']],
+            ['추가 관찰 계획 (3.5)',['가능한 설명 2개 이상, 바꿀 조건 1개·같게 할 조건 완전 계획','설명 2개, 바꿀 조건 1개, 같게 할 조건 2개 이상 명시','설명·조건·관찰 항목 일부 누락','검증 가능한 계획 없음']],
+            ['추가 관찰 수행 (3.5)',['통제 조건 준수, 추가 관찰 정확 기록 및 반복 확인','바꿀 조건 1개·같게 할 조건 2개 준수, 결과 비교 기록','일부 조건 및 관찰 기록 누락','여러 조건 동시 변경 또는 수행 불충분']],
+            ['증거 정당화 (3.5)',['관찰 증거와 처음 설명 판단 연결, 증거 범위까지 설명','관찰 근거 1개 이상과 수정/유지 판단 연결','근거 연결이 불분명','관찰 근거 없이 판단']]],
       intro:'안녕! 오늘은 네가 생각한 식물의 구조와 기능에 대해 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
       material:{ note:'1모둠과 2모둠이 토마토 모종을 붉은 색소 물에 꽂아 뒀는데 잎이 붉게 물든 정도가 달랐어요.',
         head:['조건','1모둠','2모둠'],
@@ -421,10 +426,10 @@ const UNITS = {
                  root:'놓는 곳과 물 양을 같게 하고 뿌리 상태만 다르게 했다. 뿌리가 온전한 모종은 플라스크의 물이 더 많이 줄고 잎에 색소가 훨씬 많이 올라갔고, 뿌리 일부를 자른 모종은 적게 올라갔다.' } },
   4:{ name:'지구의 운동', goal:'Goal 4',
       // 4단원 설계안 7. 구술평가 루브릭 (4.4·4.5)
-      urub:[['4.4 조건 분석',['두 조건 이상과 기록 연결, 영향 설명','관련 조건 두 개를 기록과 연결','한 조건만 연결','관련 조건을 찾지 못함']],
-            ['4.5 설명·계획',['설명 두 개 이상, 선택 이유 및 완전한 계획','설명 2개, 변경 1개·유지 2개 이상, 관찰 대상 명시','설명·조건·관찰 항목 일부 누락','검증 가능한 계획 없음']],
-            ['4.5 재관찰 수행',['조건 준수·정확 기록 및 반복 확인','변경 1개·유지 2개 이상 준수, 비교 결과 기록','일부 조건·기록 누락','여러 조건 동시 변경 또는 수행 불충분']],
-            ['4.5 증거 판단',['증거와 판단 연결, 증거 범위까지 설명','관찰 근거 1개 이상과 판단 연결','연결이 불분명','관찰 근거 없이 판단']]],
+      urub:[['조건 분석 (4.4)',['두 조건 이상과 기록 연결, 영향 설명','관련 조건 두 개를 기록과 연결','한 조건만 연결','관련 조건을 찾지 못함']],
+            ['설명·계획 (4.5)',['설명 두 개 이상, 선택 이유 및 완전한 계획','설명 2개, 변경 1개·유지 2개 이상, 관찰 대상 명시','설명·조건·관찰 항목 일부 누락','검증 가능한 계획 없음']],
+            ['재관찰 수행 (4.5)',['조건 준수·정확 기록 및 반복 확인','변경 1개·유지 2개 이상 준수, 비교 결과 기록','일부 조건·기록 누락','여러 조건 동시 변경 또는 수행 불충분']],
+            ['증거 판단 (4.5)',['증거와 판단 연결, 증거 범위까지 설명','관찰 근거 1개 이상과 판단 연결','연결이 불분명','관찰 근거 없이 판단']]],
       intro:'안녕! 오늘은 네가 어떻게 생각했는지 들어볼 거야. 천천히 말해도 괜찮아. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
       material:{ note:'두 모둠은 지구를 같은 각도만큼 돌리면 표시한 지점이 모두 밝아질 것으로 예상했어요. 그러나 A 모둠은 밝고 B 모둠은 어두웠어요.',
         head:['조건','A 모둠','B 모둠'],
@@ -443,11 +448,15 @@ const RUBRIC = [
   { name:'증거로 설명 수정·유지', rows:[[4,'자료 근거와 판단을 연결하고, 자료로 알 수 있는 범위(한계)까지 설명한다.'],[3,'자료를 근거로 설명을 수정하거나 유지한(또는 판단을 미룬) 이유를 1가지 이상 제시한다.'],[2,'판단은 했지만 자료 근거와의 연결이 불분명하다.'],[1,'자료 근거 없이 판단한다.']] }
 ];
 // 단원별 루브릭(urub)은 공통 루브릭과 같은 네 영역 순서로 정리: 한 영역에 점수 하나, 두 기준을 함께 보고 채점
-const qList = u => u.q;
-const qLabels = u => QLABEL;
+const qList = u => (u.pre?[u.pre.q]:[]).concat(u.q);
+const qLabels = u => (u.pre?[u.pre.label]:[]).concat(QLABEL);
+const qOff = u => u.pre?1:0;
+// 채점 영역: 단원 추가 영역(xrub, 점수 배열 뒤쪽) 먼저, 그다음 공통 네 영역
+const nAreas = u => RUBRIC.length+((u&&u.xrub)||[]).length;
+const areas = u => (u.xrub||[]).map((x,j)=>({idx:RUBRIC.length+j,common:null,unit:x})).concat(RUBRIC.map((r,i)=>({idx:i,common:r,unit:u.urub[i]})));
 const LV = { full:'충분히 설명함', partial:'충분히 설명하지 못함', remedial:'보충 필요' };
-// 네 영역 모두 3점 이상 = 교수목표 도달(충분히 설명함), 1점 영역이 있으면 보충 필요, 그 밖은 충분히 설명하지 못함
-function overallLevel(sc){ if(!sc||sc.length<RUBRIC.length||sc.some(x=>!x)) return null; if(sc.every(x=>x>=3)) return 'full'; if(sc.some(x=>x===1)) return 'remedial'; return 'partial'; }
+// 모든 영역 3점 이상 = 교수목표 도달(충분히 설명함), 1점 영역이 있으면 보충 필요, 그 밖은 충분히 설명하지 못함
+function overallLevel(sc,n){ n=n||RUBRIC.length; if(!sc||sc.length<n) return null; sc=Array.from({length:n},(_,i)=>sc[i]); if(sc.some(x=>!x)) return null; if(sc.every(x=>x>=3)) return 'full'; if(sc.some(x=>x===1)) return 'remedial'; return 'partial'; }
 const scoreLevel = s => s>=3?'full':(s===2?'partial':(s===1?'remedial':null));
 const MAX_SEC = 120;
 const MAX_PART_B64 = 880*1024; // per recording; matches the server cap in api/voice.js
@@ -581,8 +590,10 @@ function questionSpeech(first){
   const u=UNITS[R.unit]; let t='';
   if(first&&R.qi===0) t+=u.intro+' ';
   if(R.qi===0) t+=u.material.read+' ';
-  if(R.qi===3&&u.followup) t+=followText(u,R.choice)+' ';
-  return t+qList(u)[R.qi];
+  if(R.qi===3+qOff(u)&&u.followup) t+=followText(u,R.choice)+' ';
+  t+=qList(u)[R.qi];
+  if(u.pre&&R.qi===0) t+=' '+u.pre.items.map((x,i)=>(i+1)+'번, '+x).join(' ');
+  return t;
 }
 function materialHtml(u){
   const m=u.material;
@@ -592,8 +603,9 @@ function followHtml(u,choice){
   const t=followText(u,choice); if(!t) return '';
   return `<div class="follow"><b>확인한 조건: ${esc(choiceName(u,choice))}</b><p>${esc(t)}</p></div>`;
 }
+function sentsHtml(u){ return `<ol class="sents">${u.pre.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`; }
 function choiceHtml(u){
-  if(!u.choice||R.qi!==2) return '';
+  if(!u.choice||R.qi!==2+qOff(u)) return '';
   return `<div class="pill sm" style="margin:10px 0 6px">먼저 확인할 조건 고르기</div><div class="chips">${u.choice.map(([k,l])=>`<button type="button" class="chip" data-choice="${k}" aria-pressed="${R.choice===k}">${esc(l)}</button>`).join('')}</div>`;
 }
 function renderRec(){
@@ -602,8 +614,8 @@ function renderRec(){
   const u=UNITS[R.unit], n=qList(u).length, QL=qLabels(u);
   const pills=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(QL[R.qi])}</span></div>`;
   const head=pills+`
-    ${materialHtml(u)}${R.qi===3?followHtml(u,R.choice):''}
-    <div class="ai-bubble"><div class="who">VOICE AI · ${esc(QL[R.qi])}</div><div class="q">${esc(qList(u)[R.qi])}</div></div>${choiceHtml(u)}`;
+    ${materialHtml(u)}${R.qi===3+qOff(u)?followHtml(u,R.choice):''}
+    <div class="ai-bubble"><div class="who">VOICE AI · ${esc(QL[R.qi])}</div><div class="q">${esc(qList(u)[R.qi])}</div></div>${u.pre&&R.qi===0?sentsHtml(u):''}${choiceHtml(u)}`;
   const done=R.parts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${R.parts.map((x,i)=>`<span class="pill sm" style="background:#EEF0CF;border-color:#D3D88E">✓ ${i+1}. ${esc(QL[i])} ${mmss(x.sec)}</span>`).join('')}</div>`:'';
   const mine=items().filter(m=>m.user===session.id && +m.unit===R.unit);
   const redo=mine.sort((a,b)=>b.at-a.at)[0]; const redoAsk=redo&&redo.grade&&redo.grade.redo;
@@ -643,7 +655,7 @@ $('#recPanel').addEventListener('click',e=>{
   if(a==='again'){ resetRecorder(); R.stage='ready'; renderStudent(); }
   if(a==='next'){
     const u=UNITS[R.unit];
-    if(u.choice&&R.qi===2&&!R.choice){ toast('먼저 확인할 조건을 하나 골라 주세요.'); return; }
+    if(u.choice&&R.qi===2+qOff(u)&&!R.choice){ toast('먼저 확인할 조건을 하나 골라 주세요.'); return; }
     keepPart(); R.qi++; R.stage='ready'; R.heard=false; renderStudent(); speak(questionSpeech(false));
   }
   if(a==='send') sendRec();
@@ -723,7 +735,7 @@ async function sendRec(){
 function gradeBadge(g){
   if(g&&g.redo) return '<span class="lv redo">재응답 요청</span>';
   if(!g||!g.level) return '<span class="lv none">판정 대기</span>';
-  const tot=Array.isArray(g.scores)&&g.scores.length?g.scores.reduce((a,b)=>a+b,0)+'/'+(RUBRIC.length*4)+' · ':(g.score?g.score+'점 · ':'');
+  const tot=Array.isArray(g.scores)&&g.scores.length?g.scores.reduce((a,b)=>a+(b||0),0)+'/'+(g.scores.length*4)+' · ':(g.score?g.score+'점 · ':'');
   return `<span class="lv ${g.level}">${tot}${LV[g.level]}</span>`;
 }
 function renderMine(){
@@ -755,9 +767,9 @@ function renderTeacher(fromPoll){
   ].map(s=>`<div class="stat"><span class="pill wide">${s[0]}</span><div class="num">${s[1]}<small>${s[2]}</small></div></div>`).join('');
 
   $('#critBox').innerHTML=`<div class="pill sm" style="margin-bottom:8px">공통 루브릭 (ABCD 교수목표)</div><div class="table-wrap"><table class="rub"><thead><tr><th>영역</th><th>4점</th><th>3점 (교수목표 기준)</th><th>2점</th><th>1점</th></tr></thead><tbody>${RUBRIC.map(r=>`<tr><th>${esc(r.name)}</th>${r.rows.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="rule-note"><span class="lv full">충분히 설명함</span> 네 영역 모두 3점 이상 &nbsp; <span class="lv partial">충분히 설명하지 못함</span> 2점 영역이 있음 &nbsp; <span class="lv remedial">보충 필요</span> 1점 영역이 있음</p>
+    <p class="rule-note"><span class="lv full">충분히 설명함</span> 모든 영역 3점 이상(2단원은 불일치 인식 포함 다섯 영역) &nbsp; <span class="lv partial">충분히 설명하지 못함</span> 2점 영역이 있음 &nbsp; <span class="lv remedial">보충 필요</span> 1점 영역이 있음</p>
     <hr class="rule"><div class="pill sm" style="margin-bottom:8px">단원별 루브릭 (공통 루브릭의 같은 영역에 대응)</div>`+Object.entries(UNITS).filter(([k])=>fUnit==='all'||k===String(fUnit)).map(([k,u])=>`<div class="crit-unit"><h3>${k}단원 ${esc(u.name)}</h3>
-    <div class="table-wrap"><table class="rub"><thead><tr><th>공통 영역</th><th>단원 영역</th><th>4점</th><th>3점</th><th>2점</th><th>1점</th></tr></thead><tbody>${u.urub.map((r,i)=>`<tr><th>${esc(RUBRIC[i].name)}</th><td><b>${esc(r[0])}</b></td>${r[1].map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
+    <div class="table-wrap"><table class="rub"><thead><tr><th>공통 영역</th><th>단원 영역</th><th>4점</th><th>3점</th><th>2점</th><th>1점</th></tr></thead><tbody>${areas(u).map(a=>`<tr><th>${a.common?esc(a.common.name):'단원 추가 영역'}</th><td><b>${esc(a.unit[0])}</b></td>${a.unit[1].map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
   $('#fUnit').innerHTML=`<option value="all">전체 단원</option>`+Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${String(fUnit)===k?'selected':''}>${k}단원 ${u.name}</option>`).join('');
   const F=[['all','전체'],['wait','판정 대기'],['full','충분히 설명함'],['partial','충분히 설명하지 못함'],['remedial','보충 필요'],['redo','재응답 요청']];
   $('#fStatus').innerHTML=F.map(f=>`<button type="button" class="chip" data-st="${f[0]}" aria-pressed="${fStatus===f[0]}">${f[1]}</button>`).join('');
@@ -788,18 +800,19 @@ function renderGrade(){
   if(!m){ p.innerHTML=`<span class="pill">녹음 듣고 판정하기</span><div class="empty"><div class="ico">👈</div>왼쪽 목록에서 녹음을 고르세요.</div>`; return; }
   const u=UNITS[m.unit], g=m.grade||{};
   if(!u){ p.innerHTML='<div class="empty">알 수 없는 단원이에요.</div>'; return; }
-  if(!draft||draft.id!==m.id) draft={id:m.id, scores:(Array.isArray(g.scores)?g.scores:[]).slice(0,RUBRIC.length), comment:g.comment||'', redo:!!g.redo};
-  const a=audioCache[m.id], tr=splitTranscript(m), level=overallLevel(draft.scores);
+  if(!draft||draft.id!==m.id) draft={id:m.id, scores:(Array.isArray(g.scores)?g.scores:[]).slice(0,nAreas(u)), comment:g.comment||'', redo:!!g.redo};
+  const a=audioCache[m.id], tr=splitTranscript(m), level=overallLevel(draft.scores,nAreas(u));
   const loadBtn=`<button class="btn y block" type="button" data-g="play" ${a&&a.loading?'disabled':''}>${a&&a.loading?'녹음 불러오는 중…':(a&&a.err?'다시 시도: '+esc(a.err):'▶ 녹음 불러오기 ('+mmss(m.duration)+')')}</button>`;
   const QL=qLabels(u);
   const qBlocks=qList(u).map((q,i)=>`<div class="qa"><div class="ai-bubble"><div class="who">${i+1}. ${esc(QL[i])}</div><div class="q" style="font-size:15px">${esc(q)}</div></div>
-      ${i===2&&m.choice?`<p style="font-size:13.5px;margin:0 0 6px"><b>고른 조건:</b> ${esc(choiceName(u,m.choice))}</p>`:''}
-      ${i===3&&m.choice?followHtml(u,m.choice):''}
+      ${u.pre&&i===0?sentsHtml(u):''}
+      ${i===2+qOff(u)&&m.choice?`<p style="font-size:13.5px;margin:0 0 6px"><b>고른 조건:</b> ${esc(choiceName(u,m.choice))}</p>`:''}
+      ${i===3+qOff(u)&&m.choice?followHtml(u,m.choice):''}
       ${a&&a.urls&&a.urls[i]?`<audio controls src="${a.urls[i]}"></audio>`:''}
       ${tr[i]!==undefined?`<div class="transcript ${tr[i]&&tr[i]!=='(받아쓰기 없음)'?'':'empty'}">${esc(tr[i])}</div>`:''}</div>`).join('');
-  const rub=RUBRIC.map((r,i)=>{ const s=draft.scores[i]; const row=r.rows.find(x=>x[0]===s); const ur=u.urub[i], ut=ur[1][4-(s||3)];
-    return `<div class="rubrow"><div class="rh"><b>${esc(r.name)}</b><span class="scbtns">${[4,3,2,1].map(v=>`<button type="button" class="scb" data-ri="${i}" data-sv="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</span></div>
-      <p>${row?'':'3점 기준 · '}<b>공통</b> ${esc(row?row[1]:r.rows[1][1])}</p><p><b>${m.unit}단원 · ${esc(ur[0])}</b> ${esc(ut)}</p></div>`; }).join('');
+  const rub=areas(u).map(A=>{ const i=A.idx, s=draft.scores[i], r=A.common, row=r&&r.rows.find(x=>x[0]===s), ut=A.unit[1][4-(s||3)];
+    return `<div class="rubrow"><div class="rh"><b>${esc(r?r.name:A.unit[0])}</b><span class="scbtns">${[4,3,2,1].map(v=>`<button type="button" class="scb" data-ri="${i}" data-sv="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</span></div>
+      ${r?`<p>${row?'':'3점 기준 · '}<b>공통</b> ${esc(row?row[1]:r.rows[1][1])}</p><p><b>${m.unit}단원 · ${esc(A.unit[0])}</b> ${esc(ut)}</p>`:`<p>${s?'':'3점 기준 · '}<b>${m.unit}단원 추가 영역</b> ${esc(ut)}</p>`}</div>`; }).join('');
   const total=draft.scores.filter(Boolean).reduce((x,y)=>x+y,0);
   p.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(m.user)}</span><span class="pill out sm">${m.unit}단원 ${esc(u.name)} · ${m.attempt}번째 · ${fmtTime(m.at)}</span></div>
     ${materialHtml(u)}
@@ -808,7 +821,7 @@ function renderGrade(){
     <hr class="rule">
     <div class="pill sm">루브릭 채점 (공통 · ${m.unit}단원)</div>
     <div class="rub-list">${rub}</div>
-    <div class="result">합계 <b>${total}/${RUBRIC.length*4}</b> ${level&&!draft.redo?`<span class="lv ${level}">${LV[level]}</span>`:'<span class="lv none">네 영역을 모두 채점하세요</span>'}</div>
+    <div class="result">합계 <b>${total}/${nAreas(u)*4}</b> ${level&&!draft.redo?`<span class="lv ${level}">${LV[level]}</span>`:'<span class="lv none">모든 영역을 채점하세요</span>'}</div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--olive)"> 전사가 불명확하거나 기기 오류라 <b>재응답 요청</b>하기</label>
     <div class="pill sm" style="margin-bottom:6px">학생에게 줄 피드백 (선택)</div>
     <textarea id="cmt" placeholder="구체적인 탐구 행동을 짚어 주세요.">${esc(draft.comment)}</textarea>
@@ -827,8 +840,8 @@ $('#gradePanel').addEventListener('click',async e=>{
   }
   if(b.dataset.g==='save'){
     draft.comment=$('#cmt').value; draft.redo=$('#redoBox').checked;
-    const level=overallLevel(draft.scores);
-    if(!level&&!draft.redo){ toast('네 영역을 모두 채점하거나 재응답 요청을 체크해 주세요.'); return; }
+    const level=overallLevel(draft.scores,nAreas(UNITS[m.unit]));
+    if(!level&&!draft.redo){ toast('모든 영역을 채점하거나 재응답 요청을 체크해 주세요.'); return; }
     const grade={level:draft.redo?null:level, scores:draft.redo?[]:draft.scores.slice(), comment:draft.comment, redo:draft.redo, by:session.id};
     try{
       if(net.ok) await post({type:'grade',id:m.id,grade});
