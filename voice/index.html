@@ -106,6 +106,9 @@ b,strong{font-weight:700}
 .unit{background:#fff;color:var(--ink);border:2px solid transparent;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;text-align:left;display:flex;flex-direction:column;gap:8px;transition:transform .12s;border-top:8px solid var(--c,var(--yellow))}
 .unit:nth-child(1){--c:var(--orange)} .unit:nth-child(2){--c:var(--olive)} .unit:nth-child(3){--c:var(--teal)} .unit:nth-child(4){--c:var(--yellow)}
 .unit:hover{transform:translateY(-2px)}
+.unit.transfer{grid-column:1/-1;--c:var(--teal)}
+.exam{background:#EAF4F4;border:2px solid var(--teal);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.6}
+.exam b{color:var(--ink)}
 .unit .pill{align-self:flex-start}
 .unit h3{font-size:24px;color:var(--ink)}
 .unit p{margin:0;font-size:13.5px;color:var(--ink-2)}
@@ -293,7 +296,7 @@ table.rub tbody th{font-family:var(--hand);font-size:19px;color:var(--orange-d);
     <div class="bar"><h2>Voice AI 구술평가</h2></div>
     <div class="steps" id="steps"></div>
 
-    <div class="bar"><h2>01 단원 고르기</h2></div>
+    <div class="bar"><h2>01 단원·평가 고르기</h2></div>
     <div class="units" id="units"></div>
 
     <div class="rec-grid">
@@ -455,7 +458,28 @@ const UNITS = {
       q:['두 모둠의 결과가 어떻게 달랐니? 결과와 관련된 조건 두 가지 이상을 기록과 연결해서 말해 줘.',
          '이 차이에 대한 가능한 설명을 두 가지 말하고, 기록을 근거로 두 설명을 비교해 줘.',
          '먼저 확인할 조건 하나와 같게 유지할 조건, 관찰할 결과를 말해 줘. 이제 계획대로 원판을 움직이고 결과를 기록지에 적어 줘.',
-         '직접 확인한 결과는 무엇이니? 처음 설명을 유지할지, 고칠지, 아직 판단하기 어려운지 말하고 그 이유를 관찰 기록에서 찾아 설명해 줘.'] }
+         '직접 확인한 결과는 무엇이니? 처음 설명을 유지할지, 고칠지, 아직 판단하기 어려운지 말하고 그 이유를 관찰 기록에서 찾아 설명해 줘.'] },
+  5:{ name:'최종 전이 평가', goal:'17주차 · 사후검사', label:'최종 전이', transfer:true,
+      // 사후검사(Posttest) 최종 전이 평가: 수업에서 다루지 않은 새 불일치 자료(종이 회전 낙하체, 4단원 수정안의 통합 탐구 사후평가 예시)
+      // 채점 영역 3개와 3점 기준은 종합평가의 독립 전이 평가 영역·달성 기준을 따름. 추가 관찰 기록 수치는 설명용 가상 자료
+      ql:['불일치 인식','변인 통제','증거로 설명 정당화'],
+      exam:{ when:'17주차 · 프로그램 종료 단계', items:'문항 3개', time:'15분', split:'자료 확인 3분, 문항마다 생각하기와 녹음 4분 이내(녹음은 문항당 2분까지)',
+             rule:'탐구 회복 전략 카드, AI 질문·힌트, 실험관찰·교과서 없이 화면의 자료만 보고 혼자 답해요.' },
+      rub:[{ name:'불일치 인식', rows:[[4,'예상과 기록의 차이를 수치로 정확히 짚고, 차이와 관련된 조건을 넣어 확인할 탐구 질문을 제시한다.'],[3,'예상과 관찰의 차이를 짚고 추가로 확인할 탐구 문제를 제시한다.'],[2,'차이는 짚었으나 탐구 문제가 모호하거나 결과를 되풀이한다.'],[1,'“실험을 잘못했다”로 끝나거나 차이를 짚지 못한다.']] },
+           { name:'변인 통제', rows:[[4,'바꿀 조건 1개와 같게 유지할 주요 조건을 모두 제시하고, 잴 결과와 반복 측정까지 계획한다.'],[3,'바꿀 조건 1개와 같게 유지할 주요 조건 2개 이상을 제시한다.'],[2,'바꿀 조건은 1개이나 같게 유지할 조건이 1개뿐이거나 빠진다.'],[1,'여러 조건을 동시에 바꾸거나 검증할 수 있는 계획이 없다.']] },
+           { name:'증거로 설명 정당화', rows:[[4,'추가 관찰 자료를 근거로 판단하고, 자료로 알 수 있는 범위(한계)까지 설명한다.'],[3,'추가 관찰 자료를 근거로 설명을 수정하거나 유지할 이유를 제시한다.'],[2,'판단은 했으나 자료 근거와의 연결이 불분명하다.'],[1,'자료 근거 없이 판단한다.']] }],
+      intro:'안녕! 이번에는 수업에서 다루지 않은 새로운 실험 기록을 보고 네 생각을 들어볼 거야. 전략 카드나 AI 도움 없이 혼자 답해 줘. 질문을 다시 듣고 싶으면 다시 듣기를 눌러 줘.',
+      material:{ note:'한 모둠이 종이 회전 낙하체를 같은 방법으로 만들었다고 생각해서, 두 번째 낙하체도 첫 번째와 비슷한 시간에 떨어질 것으로 예상했어요. 그런데 두 번째 낙하체가 더 빨리 떨어졌어요.',
+        head:['구분','1차','2차'],
+        rows:[['날개 길이','6cm','4cm'],['클립 수','1개','2개'],['떨어뜨린 높이','1.5m','1.5m'],['낙하 시간','1.7초','1.2초'],['기록지 색','노란색','하늘색']],
+        read:'한 모둠이 종이 회전 낙하체를 같은 방법으로 만들었다고 생각해서, 두 번째 낙하체도 첫 번째와 비슷한 시간에 떨어질 거라고 예상했어. 그런데 두 번째 낙하체가 더 빨리 떨어졌어. 1차는 날개 길이 6센티미터, 클립 1개, 1.5미터 높이에서 1.7초가 걸렸고 기록지는 노란색이야. 2차는 날개 길이 4센티미터, 클립 2개, 1.5미터 높이에서 1.2초가 걸렸고 기록지는 하늘색이야.' },
+      q:['예상과 실제 기록이 어떻게 다른지 기록을 들어 말해 줘. 그리고 더 확인해 보고 싶은 것을 “왜 ~했을까?” 질문으로 하나 말해 줘.',
+         '한 친구는 “클립 수 때문에 더 빨리 떨어졌을 거야.”라고 말했어. 이 생각을 확인하려면 무엇 하나만 바꾸고, 무엇을 같게 해야 할까? 바꿀 조건 하나, 같게 할 조건 두 가지 이상, 무엇을 잴지 말해 줘.',
+         '다른 모둠이 조건을 하나씩만 바꿔서 세 번씩 다시 잰 기록이야. 이 기록을 근거로 친구의 설명을 그대로 둘지, 고칠지, 아직 판단을 미룰지 말하고 그 까닭을 말해 줘.'],
+      extra:{ at:2, title:'추가 관찰 기록 (조건 하나씩만 바꿔 세 번씩 잼)',
+        head:['실험','바꾼 조건','같게 한 조건','낙하 시간'],
+        rows:[['가','클립 수 1개 → 2개','날개 6cm, 높이 1.5m','1개: 1.7·1.8·1.7초 / 2개: 1.6·1.7·1.6초'],['나','날개 길이 6cm → 4cm','클립 1개, 높이 1.5m','6cm: 1.7·1.7·1.8초 / 4cm: 1.3·1.3·1.4초']],
+        read:'다른 모둠이 조건을 하나씩만 바꿔서 세 번씩 다시 쟀어. 실험 가는 날개 6센티미터, 높이 1.5미터를 같게 하고 클립 수만 바꿨어. 클립 1개는 1.7초, 1.8초, 1.7초, 클립 2개는 1.6초, 1.7초, 1.6초였어. 실험 나는 클립 1개, 높이 1.5미터를 같게 하고 날개 길이만 바꿨어. 6센티미터는 1.7초, 1.7초, 1.8초, 4센티미터는 1.3초, 1.3초, 1.4초였어.' } }
 };
 // 공통 루브릭: 3점 = 팀 ABCD 교수목표의 성취 기준(D)
 const RUBRIC = [
@@ -466,13 +490,15 @@ const RUBRIC = [
 ];
 // 단원별 루브릭(urub)은 공통 루브릭과 같은 네 영역 순서로 정리: 한 영역에 점수 하나, 두 기준을 함께 보고 채점
 const qList = u => (u.pre||[]).map(p=>p.q).concat(u.q);
-const qLabels = u => (u.pre||[]).map(p=>p.label).concat(QLABEL);
+const qLabels = u => (u.pre||[]).map(p=>p.label).concat(u.ql||QLABEL);
+const ulabel = k => (UNITS[k]&&UNITS[k].label)||(k+'단원');
 const qOff = u => (u.pre||[]).length;
 const showMat = (u,i) => i>=qOff(u) || !!u.pre[i].mat;
 const matStart = u => { for(let i=0;i<qList(u).length;i++) if(showMat(u,i)) return i; return 0; };
 // 채점 영역: 단원 추가 영역(xrub, 점수 배열 뒤쪽) 먼저, 그다음 공통 네 영역
-const nAreas = u => RUBRIC.length+((u&&u.xrub)||[]).length;
-const areas = u => (u.xrub||[]).map((x,j)=>({idx:RUBRIC.length+j,common:null,unit:x})).concat(RUBRIC.map((r,i)=>({idx:i,common:r,unit:u.urub?u.urub[i]:null})));
+// 최종 전이 평가(rub)는 자체 영역만 사용
+const nAreas = u => u&&u.rub ? u.rub.length : RUBRIC.length+((u&&u.xrub)||[]).length;
+const areas = u => u.rub ? u.rub.map((r,i)=>({idx:i,common:null,unit:null,own:r})) : (u.xrub||[]).map((x,j)=>({idx:RUBRIC.length+j,common:null,unit:x})).concat(RUBRIC.map((r,i)=>({idx:i,common:r,unit:u.urub?u.urub[i]:null})));
 const LV = { full:'충분히 설명함', partial:'충분히 설명하지 못함', remedial:'보충 필요' };
 // 모든 영역 3점 이상 = 교수목표 도달(충분히 설명함), 1점 영역이 있으면 보충 필요, 그 밖은 충분히 설명하지 못함
 function overallLevel(sc,n){ n=n||RUBRIC.length; if(!sc||sc.length<n) return null; sc=Array.from({length:n},(_,i)=>sc[i]); if(sc.some(x=>!x)) return null; if(sc.every(x=>x>=3)) return 'full'; if(sc.some(x=>x===1)) return 'remedial'; return 'partial'; }
@@ -580,13 +606,13 @@ function renderSync(){
 const R={ unit:null, stage:'pick', stream:null, mr:null, chunks:[], blob:null, url:null, mime:'', t0:0, sec:0, timer:null, raf:null, ctx:null, an:null, sr:null, text:'', interim:'', heard:false, sending:false, parts:[], qi:0, choice:null };
 function stageIdx(){ return {pick:0, ready:1, rec:2, review:2, sent:3}[R.stage]??0; }
 function renderSteps(){
-  const st=[['01','단원 고르기'],['02','질문 듣기'],['03','녹음하기'],['04','제출하기']];
+  const st=[['01','평가 고르기'],['02','질문 듣기'],['03','녹음하기'],['04','제출하기']];
   const i=stageIdx(), sent=R.stage==='sent';
   $('#steps').innerHTML=st.map((s,k)=>`<div class="step ${k===i&&!sent?'on':''} ${k<i||sent?'done':''}"><span class="n">${s[0]}</span><b>${s[1]}</b></div>`).join('');
 }
 function renderStudent(){
-  $('#units').innerHTML=Object.entries(UNITS).map(([k,u])=>`<button type="button" class="unit" data-unit="${k}" aria-pressed="${+k===R.unit}">
-    <span class="pill sm">${k}단원 · ${u.goal}</span><h3>${esc(u.name)}</h3></button>`).join('');
+  $('#units').innerHTML=Object.entries(UNITS).map(([k,u])=>`<button type="button" class="unit${u.transfer?' transfer':''}" data-unit="${k}" aria-pressed="${+k===R.unit}">
+    <span class="pill sm">${u.transfer?'':k+'단원 · '}${u.goal}</span><h3>${esc(u.name)}</h3></button>`).join('');
   renderSteps(); renderRec(); renderMine(); renderSync();
 }
 $('#units').addEventListener('click',e=>{
@@ -610,6 +636,7 @@ function questionSpeech(first){
   if(first&&R.qi===0) t+=u.intro+' ';
   if(R.qi===matStart(u)) t+=u.material.read+' ';
   if(R.qi===3+qOff(u)&&u.followup) t+=followText(u,R.choice)+' ';
+  if(u.extra&&R.qi===u.extra.at+qOff(u)) t+=u.extra.read+' ';
   t+=qList(u)[R.qi];
   const P=R.qi<qOff(u)?u.pre[R.qi]:null;
   if(P&&P.items) t+=' '+P.items.map((x,i)=>(i+1)+'번, '+x).join(' ');
@@ -624,6 +651,14 @@ function followHtml(u,choice){
   const t=followText(u,choice); if(!t) return '';
   return `<div class="follow"><b>확인한 조건: ${esc(choiceName(u,choice))}</b><p>${esc(t)}</p></div>`;
 }
+function extraHtml(u,i){
+  const x=u.extra; if(!x||i!==x.at+qOff(u)) return '';
+  return `<div class="follow"><b>${esc(x.title)}</b><div class="table-wrap" style="margin-top:6px"><table class="mat"><thead><tr>${x.head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${x.rows.map(r=>`<tr>${r.map((c,j)=>j?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+function examHtml(u){
+  const e=u.exam; if(!e) return '';
+  return `<div class="exam"><b>${esc(e.when)}</b> · ${esc(e.items)} · <b>${esc(e.time)}</b> (${esc(e.split)})<br>${esc(e.rule)}</div>`;
+}
 function preHtml(u,i){
   const P=i<qOff(u)?u.pre[i]:null; if(!P) return '';
   if(P.items) return `<ol class="sents">${P.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
@@ -637,18 +672,18 @@ function choiceHtml(u){
 }
 function renderRec(){
   const p=$('#recPanel');
-  if(!R.unit){ p.innerHTML=`<span class="pill">02 질문 듣기 · 03 녹음하기</span><div class="empty"><div class="ico">🎙️</div>위에서 단원을 먼저 골라 주세요.</div>`; return; }
+  if(!R.unit){ p.innerHTML=`<span class="pill">02 질문 듣기 · 03 녹음하기</span><div class="empty"><div class="ico">🎙️</div>위에서 단원이나 평가를 먼저 골라 주세요.</div>`; return; }
   const u=UNITS[R.unit], n=qList(u).length, QL=qLabels(u);
-  const pills=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${R.unit}단원 ${esc(u.name)}</span><span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(QL[R.qi])}</span></div>`;
-  const head=pills+`
-    ${showMat(u,R.qi)?materialHtml(u):''}${R.qi===3+qOff(u)?followHtml(u,R.choice):''}
+  const pills=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${u.transfer?'':R.unit+'단원 '}${esc(u.name)}</span><span class="pill out sm">질문 ${R.qi+1} / ${n} · ${esc(QL[R.qi])}</span></div>`;
+  const head=pills+examHtml(u)+`
+    ${showMat(u,R.qi)?materialHtml(u):''}${R.qi===3+qOff(u)?followHtml(u,R.choice):''}${extraHtml(u,R.qi)}
     <div class="ai-bubble"><div class="who">VOICE AI · ${esc(QL[R.qi])}</div><div class="q">${esc(qList(u)[R.qi])}</div></div>${preHtml(u,R.qi)}${choiceHtml(u)}`;
   const done=R.parts.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${R.parts.map((x,i)=>`<span class="pill sm" style="background:#EEF0CF;border-color:#D3D88E">✓ ${i+1}. ${esc(QL[i])} ${mmss(x.sec)}</span>`).join('')}</div>`:'';
   const mine=items().filter(m=>m.user===session.id && +m.unit===R.unit);
   const redo=mine.sort((a,b)=>b.at-a.at)[0]; const redoAsk=redo&&redo.grade&&redo.grade.redo;
   if(R.stage==='ready'){
     p.innerHTML=head+done+`<div class="controls"><button class="btn line" type="button" data-act="listen">🔊 질문 ${R.heard?'다시 ':''}듣기</button></div>
-      ${redoAsk&&R.qi===0?`<div class="notice">선생님이 이 단원을 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
+      ${redoAsk&&R.qi===0?`<div class="notice">선생님이 이 평가를 <b>다시 녹음</b>해 달라고 요청했어요.</div>`:''}
       <hr class="rule"><div class="controls"><button class="mic" type="button" data-act="start" aria-label="녹음 시작">녹음<br>시작</button>
       <div class="meter" id="meter">${'<i></i>'.repeat(28)}</div><div class="timer" id="timer">0:00</div></div>
       <p style="font-size:12.5px;margin:10px 0 0">처음 녹음할 때 브라우저가 마이크 사용을 물어보면 <b>허용</b>을 눌러 주세요.</p>`;
@@ -770,7 +805,7 @@ function renderMine(){
   const mine=items().filter(m=>m.user===session.id).sort((a,b)=>b.at-a.at);
   $('#myList').innerHTML = mine.length ? mine.slice(0,8).map(m=>{
     const g=m.grade;
-    return `<li><div class="t"><b>${m.unit}단원 ${esc(UNITS[m.unit]?UNITS[m.unit].name:'')} · ${m.attempt}번째</b><small>${fmtTime(m.at)} · ${mmss(m.duration)}</small></div>${gradeBadge(g)}
+    return `<li><div class="t"><b>${UNITS[m.unit]&&UNITS[m.unit].transfer?'':m.unit+'단원 '}${esc(UNITS[m.unit]?UNITS[m.unit].name:'')} · ${m.attempt}번째</b><small>${fmtTime(m.at)} · ${mmss(m.duration)}</small></div>${gradeBadge(g)}
       ${g&&g.comment?`<div class="fb">선생님: ${esc(g.comment)}</div>`:''}</li>`;
   }).join('') : `<li><small>아직 제출한 녹음이 없어요.</small></li>`;
 }
@@ -795,9 +830,12 @@ function renderTeacher(fromPoll){
 
   $('#critBox').innerHTML=`<div class="pill sm" style="margin-bottom:8px">공통 루브릭 (ABCD 교수목표)</div><div class="table-wrap"><table class="rub"><thead><tr><th>영역</th><th>4점</th><th>3점 (교수목표 기준)</th><th>2점</th><th>1점</th></tr></thead><tbody>${RUBRIC.map(r=>`<tr><th>${esc(r.name)}</th>${r.rows.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="rule-note"><span class="lv full">충분히 설명함</span> 모든 영역 3점 이상(단원 추가 영역 포함) &nbsp; <span class="lv partial">충분히 설명하지 못함</span> 2점 영역이 있음 &nbsp; <span class="lv remedial">보충 필요</span> 1점 영역이 있음</p>
-    <hr class="rule"><div class="pill sm" style="margin-bottom:8px">단원별 구술평가 루브릭 (공통 영역에 대응 또는 단원 추가 영역)</div>`+Object.entries(UNITS).filter(([k])=>fUnit==='all'||k===String(fUnit)).map(([k,u])=>`<div class="crit-unit"><h3>${k}단원 ${esc(u.name)}</h3>
-    <div class="table-wrap"><table class="rub"><thead><tr><th>공통 영역</th><th>단원 영역</th><th>4점</th><th>3점</th><th>2점</th><th>1점</th></tr></thead><tbody>${areas(u).filter(a=>a.unit).map(a=>`<tr><th>${a.common?esc(a.common.name):'단원 추가 영역'}</th><td><b>${esc(a.unit[0])}</b></td>${a.unit[1].map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
-  $('#fUnit').innerHTML=`<option value="all">전체 단원</option>`+Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${String(fUnit)===k?'selected':''}>${k}단원 ${u.name}</option>`).join('');
+    <hr class="rule"><div class="pill sm" style="margin-bottom:8px">단원별 구술평가 루브릭 (공통 영역에 대응 또는 단원 추가 영역)</div>`+Object.entries(UNITS).filter(([k,u])=>!u.transfer&&(fUnit==='all'||k===String(fUnit))).map(([k,u])=>`<div class="crit-unit"><h3>${k}단원 ${esc(u.name)}</h3>
+    <div class="table-wrap"><table class="rub"><thead><tr><th>공통 영역</th><th>단원 영역</th><th>4점</th><th>3점</th><th>2점</th><th>1점</th></tr></thead><tbody>${areas(u).filter(a=>a.unit).map(a=>`<tr><th>${a.common?esc(a.common.name):'단원 추가 영역'}</th><td><b>${esc(a.unit[0])}</b></td>${a.unit[1].map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('')
+    +Object.entries(UNITS).filter(([k,u])=>u.transfer&&(fUnit==='all'||k===String(fUnit))).map(([k,u])=>`<hr class="rule"><div class="pill sm" style="margin-bottom:8px">사후검사 · 최종 전이 평가 루브릭</div>${examHtml(u)}
+    <div class="table-wrap"><table class="rub"><thead><tr><th>영역</th><th>4점</th><th>3점 (달성 기준)</th><th>2점</th><th>1점</th></tr></thead><tbody>${u.rub.map(r=>`<tr><th>${esc(r.name)}</th>${r.rows.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="rule-note"><span class="lv full">충분히 설명함</span> 세 영역 모두 3점 이상 &nbsp; <span class="lv partial">충분히 설명하지 못함</span> 2점 영역이 있음 &nbsp; <span class="lv remedial">보충 필요</span> 1점 영역이 있음</p>`).join('');
+  $('#fUnit').innerHTML=`<option value="all">전체 단원</option>`+Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${String(fUnit)===k?'selected':''}>${u.transfer?'':k+'단원 '}${u.name}</option>`).join('');
   const F=[['all','전체'],['wait','판정 대기'],['full','충분히 설명함'],['partial','충분히 설명하지 못함'],['remedial','보충 필요'],['redo','재응답 요청']];
   $('#fStatus').innerHTML=F.map(f=>`<button type="button" class="chip" data-st="${f[0]}" aria-pressed="${fStatus===f[0]}">${f[1]}</button>`).join('');
 
@@ -805,7 +843,7 @@ function renderTeacher(fromPoll){
   $('#subTable').innerHTML = list.length ? `<table class="sub"><thead><tr><th>학생</th><th>단원</th><th>제출</th><th>길이</th><th>교사 판정</th></tr></thead><tbody>`+
     list.map(m=>{ const st=statusOf(m);
       return `<tr data-id="${esc(m.id)}" class="${sel===m.id?'sel':''}"><td>${st==='wait'?'<span class="new"></span>':''}<b>${esc(m.user)}</b><br><small>${m.group?m.group+'모둠 · ':''}${m.attempt}번째</small></td>
-      <td>${m.unit}단원</td><td>${ago(m.at)}</td><td>${mmss(m.duration)}</td><td>${gradeBadge(m.grade)}</td></tr>`; }).join('')+`</tbody></table>`
+      <td>${ulabel(m.unit)}</td><td>${ago(m.at)}</td><td>${mmss(m.duration)}</td><td>${gradeBadge(m.grade)}</td></tr>`; }).join('')+`</tbody></table>`
     : `<div class="empty"><div class="ico">🎧</div><b>아직 제출된 녹음이 없어요.</b></div>`;
   // a poll that only brought other students' recordings must not rebuild the open grade panel (audio, typing)
   if(!fromPoll||gradeSig()!==lastGradeSig) renderGrade();
@@ -834,19 +872,23 @@ function renderGrade(){
   const qBlocks=qList(u).map((q,i)=>`<div class="qa"><div class="ai-bubble"><div class="who">${i+1}. ${esc(QL[i])}</div><div class="q" style="font-size:15px">${esc(q)}</div></div>
       ${preHtml(u,i)}
       ${i===2+qOff(u)&&m.choice?`<p style="font-size:13.5px;margin:0 0 6px"><b>고른 조건:</b> ${esc(choiceName(u,m.choice))}</p>`:''}
-      ${i===3+qOff(u)&&m.choice?followHtml(u,m.choice):''}
+      ${i===3+qOff(u)&&m.choice?followHtml(u,m.choice):''}${extraHtml(u,i)}
       ${a&&a.urls&&a.urls[i]?`<audio controls src="${a.urls[i]}"></audio>`:''}
       ${tr[i]!==undefined?`<div class="transcript ${tr[i]&&tr[i]!=='(받아쓰기 없음)'?'':'empty'}">${esc(tr[i])}</div>`:''}</div>`).join('');
-  const rub=areas(u).map(A=>{ const i=A.idx, s=draft.scores[i], r=A.common, row=r&&r.rows.find(x=>x[0]===s), ut=A.unit?A.unit[1][4-(s||3)]:'';
+  const rub=areas(u).map(A=>{ const i=A.idx, s=draft.scores[i];
+    if(A.own){ const row=A.own.rows.find(x=>x[0]===s)||A.own.rows[1];
+      return `<div class="rubrow"><div class="rh"><b>${esc(A.own.name)}</b><span class="scbtns">${[4,3,2,1].map(v=>`<button type="button" class="scb" data-ri="${i}" data-sv="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</span></div>
+      <p>${s?'':'3점 기준 · '}${esc(row[1])}</p></div>`; }
+    const r=A.common, row=r&&r.rows.find(x=>x[0]===s), ut=A.unit?A.unit[1][4-(s||3)]:'';
     return `<div class="rubrow"><div class="rh"><b>${esc(r?r.name:A.unit[0])}</b><span class="scbtns">${[4,3,2,1].map(v=>`<button type="button" class="scb" data-ri="${i}" data-sv="${v}" aria-pressed="${s===v}">${v}</button>`).join('')}</span></div>
       ${r?`<p>${row?'':'3점 기준 · '}<b>공통</b> ${esc(row?row[1]:r.rows[1][1])}</p>${A.unit?`<p><b>${m.unit}단원 · ${esc(A.unit[0])}</b> ${esc(ut)}</p>`:''}`:`<p>${s?'':'3점 기준 · '}<b>${m.unit}단원 추가 영역</b> ${esc(ut)}</p>`}</div>`; }).join('');
   const total=draft.scores.filter(Boolean).reduce((x,y)=>x+y,0);
-  p.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(m.user)}</span><span class="pill out sm">${m.unit}단원 ${esc(u.name)} · ${m.attempt}번째 · ${fmtTime(m.at)}</span></div>
-    ${materialHtml(u)}
+  p.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="pill">${esc(m.user)}</span><span class="pill out sm">${u.transfer?'':m.unit+'단원 '}${esc(u.name)} · ${m.attempt}번째 · ${fmtTime(m.at)}</span></div>
+    ${examHtml(u)}${materialHtml(u)}
     ${a&&a.urls?'':loadBtn}
     ${qBlocks}
     <hr class="rule">
-    <div class="pill sm">루브릭 채점 (공통 · ${m.unit}단원)</div>
+    <div class="pill sm">루브릭 채점 (${u.transfer?'최종 전이 평가':'공통 · '+m.unit+'단원'})</div>
     <div class="rub-list">${rub}</div>
     <div class="result">합계 <b>${total}/${nAreas(u)*4}</b> ${level&&!draft.redo?`<span class="lv ${level}">${LV[level]}</span>`:'<span class="lv none">모든 영역을 채점하세요</span>'}</div>
     <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="redoBox" ${draft.redo?'checked':''} style="accent-color:var(--olive)"> 전사가 불명확하거나 기기 오류라 <b>재응답 요청</b>하기</label>
